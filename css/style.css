@@ -178,9 +178,19 @@ h1,h2,h3,h4,p{margin-top:0}
 .detail-image{height:440px;border-radius:24px;background:white;display:grid;place-items:center;box-shadow:var(--shadow)}
 .detail-image img{max-height:380px;object-fit:contain}
 .detail-copy h1{font-family:"Outfit",sans-serif;color:var(--navy);font-size:clamp(2.5rem,5vw,4.5rem);line-height:1;margin:12px 0 20px}
-.spec-table{width:100%;border-collapse:collapse;margin-top:22px}
-.spec-table td{padding:14px;border-bottom:1px solid #e2edf7}
-.spec-table td:first-child{width:34%;font-weight:800;color:var(--navy)}
+.product-specifications-section .container.grid-2{grid-template-columns:1fr;gap:34px}
+.product-specifications-section .container.grid-2>div:first-child{max-width:900px}
+.spec-table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px;border:1px solid #667085;background:#fff}
+.spec-table td,.spec-table th{width:50%;padding:14px 18px;border:1px solid #667085;vertical-align:middle}
+.spec-table th{text-align:center;font-weight:800;color:var(--navy);background:#f7fbff}
+.spec-table td{text-align:left;color:#26354d;line-height:1.6}
+.spec-table caption{text-align:left;padding:0 0 14px;color:var(--navy);font-family:"Outfit",sans-serif;font-size:clamp(1.5rem,3vw,2rem);font-weight:700}
+.product-spec-source{margin:16px 0 0;color:#6b7b91;font-size:.84rem;line-height:1.75}
+.product-spec-source a{color:var(--blue);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.product-highlights{border-top:1px solid #e2edf7}
+.product-highlight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.product-highlight-grid .feature-card{height:100%;margin:0}
+@media(max-width:760px){.spec-table th,.spec-table td{padding:10px 9px;font-size:.82rem}.product-highlight-grid{grid-template-columns:1fr}}
 .team-placeholder{height:300px;border-radius:20px;background:linear-gradient(145deg,#edf7ff,#dfeeff);display:grid;place-items:center;text-align:center;color:#7b8da4;padding:30px}
 .team-placeholder span{font-size:3rem}
 @keyframes float{50%{transform:translateY(-18px) rotate(8deg)}}

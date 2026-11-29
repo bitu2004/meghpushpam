@@ -41,6 +41,17 @@ document.addEventListener("DOMContentLoaded", () => {
     { id:"enaguarde", name:"ENAGuarde", category:"Filtration", description:"Explore the ENAGuarde filtration overview.", image:"images/banner-img8.png", link:"products/enaguarde.html" },
     { id:"emguarde", name:"emGuarde", category:"Wellness", description:"Ask a distributor for product information about emGuarde.", image:"images/banner-img8.png", link:"contact.html?product=emGuarde" }
   ];
+  const defaultSpecifications = {
+    "leveluk-jr-iv": [["Electrode plates","4 solid platinum-coated titanium plates"],["Electrode plate size","135 × 75 mm"],["Water output","4 water types"],["pH range","2.5–11.5"],["Negative ORP","Approx. −450 mV"],["Power consumption","Approx. 160 W"],["Weight","Approx. 5.3 kg"],["Dimensions (W × H × D)","264 × 338 × 171 mm"],["Production rate","Kangen water: 3.0–4.9 L/min; acidic water: 0.2–1.9 L/min; strong acidic water: 0.3–0.7 L/min"]],
+    "leveluk-k8": [["Electrode plates","8 platinum-dipped titanium plates"],["Display and audio","8 languages"],["Water types","5 selectable water types"],["Power supply","100–240 V AC multi-voltage"],["Power consumption","Approx. 230 W at maximum electrolysis"]],
+    "leveluk-sd-501": [["Electrode plates","7 titanium plates (SD501DX listing)"],["Audio notifications","8 languages (SD501DX listing)"],["Water types","Strong Kangen, Kangen, Neutral/Clean, Beauty and Strong Acidic"],["Electrolysis chamber","Built-in"],["Cleaning","Automatic cleaning system"]],
+    "leveluk-sd-501-platinum": [["Electrode plates","7 platinum-coated titanium plates"],["Display and audio","5 languages: English, German, French, Italian and Spanish"],["Water types","5 selectable water types"],["Power consumption","Approx. 230 W at maximum electrolysis"],["Cleaning","Automatic cleaning system"]],
+    "leveluk-super-501": [["Electrode plates","7-plate and 5-plate configuration"],["Water types","5 selectable water types"],["Water connection","Twin-hose system"],["Enhancer","Built-in electrolysis-enhancer tank"],["Power consumption","Approx. 200 W"]],
+    "anespa-dx": [["Water output","Mineral-ion water"],["Cartridge system","Dual cartridge"],["Water flow","Approx. 4 gallons per minute"],["Connection","Adapter set"]]
+  };
+  defaultProducts.forEach(product => {
+    product.specifications = defaultSpecifications[product.id] || [];
+  });
   const getProducts = () => {
     const stored = localStorage.getItem("meghpushpam_products");
     if (stored === null) { write("meghpushpam_products", defaultProducts); return defaultProducts; }
@@ -58,6 +69,13 @@ document.addEventListener("DOMContentLoaded", () => {
         products.push(defaultProducts[defaultProducts.length - 1]);
         migrated = true;
       }
+      products.forEach(product => {
+        const defaults = defaultSpecifications[product.id];
+        if (defaults && !Array.isArray(product.specifications)) {
+          product.specifications = defaults;
+          migrated = true;
+        }
+      });
       if (migrated) write("meghpushpam_products", products);
       return products;
     } catch (_) { return defaultProducts; }
@@ -76,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelector("#enquiryRows").innerHTML = enquiries.length ? enquiries.map(item => `<tr><td>${escapeHtml(new Date(item.createdAt).toLocaleString())}</td><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.email)}</td><td>${escapeHtml(item.phone)}</td><td>${escapeHtml(item.subject)}</td><td>${escapeHtml(item.type)}</td><td>${escapeHtml(item.message)}</td></tr>`).join("") : '<tr><td colspan="7">No enquiries received in this browser yet.</td></tr>';
     document.querySelector("#subscriberRows").innerHTML = subscribers.length ? subscribers.map(item => `<tr><td>${escapeHtml(new Date(item.createdAt).toLocaleString())}</td><td>${escapeHtml(item.email)}</td></tr>`).join("") : '<tr><td colspan="2">No newsletter subscribers yet.</td></tr>';
 
-    document.querySelector("#productRows").innerHTML = products.length ? products.map(product => `<tr><td><strong>${escapeHtml(product.name)}</strong></td><td>${escapeHtml(product.category)}</td><td>${escapeHtml(product.image)}</td><td><div class="admin-actions"><button type="button" data-edit-product="${escapeHtml(product.id)}">Edit</button><button type="button" data-delete-product="${escapeHtml(product.id)}">Delete</button></div></td></tr>`).join("") : '<tr><td colspan="4">No products added.</td></tr>';
+    document.querySelector("#productRows").innerHTML = products.length ? products.map(product => `<tr><td><strong>${escapeHtml(product.name)}</strong></td><td>${escapeHtml(product.category)}</td><td>${Array.isArray(product.specifications) ? product.specifications.length : 0} rows</td><td>${escapeHtml(product.image)}</td><td><div class="admin-actions"><button type="button" data-edit-product="${escapeHtml(product.id)}">Edit</button><button type="button" data-delete-product="${escapeHtml(product.id)}">Delete</button></div></td></tr>`).join("") : '<tr><td colspan="5">No products added.</td></tr>';
     document.querySelector("#articleRows").innerHTML = articles.length ? articles.map(article => `<tr><td><strong>${escapeHtml(article.title)}</strong></td><td>${escapeHtml(article.category)}</td><td><div class="admin-actions"><button type="button" data-edit-article="${escapeHtml(article.id)}">Edit</button><button type="button" data-delete-article="${escapeHtml(article.id)}">Delete</button></div></td></tr>`).join("") : '<tr><td colspan="3">No articles added.</td></tr>';
 
     const settings = readObject("meghpushpam_settings");
@@ -106,18 +124,33 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelector("#productForm").addEventListener("submit", event => {
     event.preventEvent?.();
     event.preventDefault();
+    const specificationsText = document.querySelector("#productSpecifications").value.trim();
+    const specifications = [];
+    for (const [index, line] of specificationsText.split(/\r?\n/).entries()) {
+      if (!line.trim()) continue;
+      const separator = line.indexOf(":");
+      if (separator <= 0 || !line.slice(separator + 1).trim()) {
+        const message = document.querySelector("#productMessage");
+        message.className = "form-message error";
+        message.textContent = `Specification line ${index + 1} must use “Name: Value” format.`;
+        document.querySelector("#productSpecifications").focus();
+        return;
+      }
+      specifications.push([line.slice(0, separator).trim(), line.slice(separator + 1).trim()]);
+    }
     const products=getProducts();
     const id=document.querySelector("#productId").value;
     const itemId=id||uid();
-    const item={ id:itemId, name:document.querySelector("#productName").value.trim(), category:document.querySelector("#productCategory").value.trim(), description:document.querySelector("#productDescription").value.trim(), image:document.querySelector("#productImage").value.trim()||"images/logo.png", link:document.querySelector("#productLink").value.trim()||`product.html?id=${encodeURIComponent(itemId)}` };
+    const item={ id:itemId, name:document.querySelector("#productName").value.trim(), category:document.querySelector("#productCategory").value.trim(), description:document.querySelector("#productDescription").value.trim(), specifications, image:document.querySelector("#productImage").value.trim()||"images/logo.png", link:document.querySelector("#productLink").value.trim()||`product.html?id=${encodeURIComponent(itemId)}` };
     if(id){ const index=products.findIndex(product=>product.id===id); if(index>=0) products[index]=item; } else products.push(item);
     write("meghpushpam_products",products); event.target.reset(); document.querySelector("#productId").value=""; document.querySelector("#productSubmit").textContent="Add Product"; renderDashboard();
+    const message=document.querySelector("#productMessage"); message.className="form-message success"; message.textContent="Product and specifications saved.";
   });
-  document.querySelector("#cancelProductEdit").addEventListener("click",()=>{document.querySelector("#productForm").reset();document.querySelector("#productId").value="";document.querySelector("#productSubmit").textContent="Add Product";});
+  document.querySelector("#cancelProductEdit").addEventListener("click",()=>{document.querySelector("#productForm").reset();document.querySelector("#productId").value="";document.querySelector("#productSubmit").textContent="Add Product";const message=document.querySelector("#productMessage");message.className="form-message";message.textContent="";});
   document.querySelector("#productRows").addEventListener("click",event=>{
     const edit=event.target.closest("[data-edit-product]");
     const remove=event.target.closest("[data-delete-product]");
-    if(edit){ const item=getProducts().find(product=>product.id===edit.dataset.editProduct); if(!item)return; document.querySelector("#productId").value=item.id;document.querySelector("#productName").value=item.name;document.querySelector("#productCategory").value=item.category;document.querySelector("#productDescription").value=item.description||"";document.querySelector("#productImage").value=item.image||"";document.querySelector("#productLink").value=item.link||"";document.querySelector("#productSubmit").textContent="Save Product";}
+    if(edit){ const item=getProducts().find(product=>product.id===edit.dataset.editProduct); if(!item)return; document.querySelector("#productId").value=item.id;document.querySelector("#productName").value=item.name;document.querySelector("#productCategory").value=item.category;document.querySelector("#productDescription").value=item.description||"";document.querySelector("#productSpecifications").value=Array.isArray(item.specifications)?item.specifications.map(([label,value])=>`${label}: ${value}`).join("\n"):"";document.querySelector("#productImage").value=item.image||"";document.querySelector("#productLink").value=item.link||"";document.querySelector("#productSubmit").textContent="Save Product";const message=document.querySelector("#productMessage");message.className="form-message";message.textContent="";}
     if(remove&&confirm("Delete this product?")){write("meghpushpam_products",getProducts().filter(product=>product.id!==remove.dataset.deleteProduct));renderDashboard();}
   });
 

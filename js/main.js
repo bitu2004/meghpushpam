@@ -1,4 +1,310 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const initDisclaimer = () => {
+    if (sessionStorage.getItem("meghpushpam_disclaimer_agreed") === "true") return;
+
+    const mainScript = document.querySelector('script[src*="/js/main.js"], script[src^="js/main.js"]');
+    const logoUrl = mainScript
+      ? new URL("../images/MP NEW UPDAETD LOGO.png", mainScript.src).href
+      : new URL("images/MP NEW UPDAETD LOGO.png", document.baseURI).href;
+    const style = document.createElement("style");
+    style.textContent = `
+      body.disclaimer-open { overflow: hidden; }
+      .disclaimer-overlay {
+        position: fixed; inset: 0; z-index: 10000;
+        display: grid; place-items: center; padding: 20px;
+        background: rgba(3, 12, 31, 0.78); backdrop-filter: blur(8px);
+      }
+      .disclaimer-modal {
+        width: min(720px, calc(100vw - 40px)); max-height: calc(100vh - 40px);
+        overflow: hidden; border-radius: 18px; background: #fff;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+        color: #26354d;
+      }
+      .disclaimer-head { padding: 24px 28px 14px; text-align: center; }
+      .disclaimer-head img {
+        width: 180px; height: 180px; margin: 0 auto 4px;
+        object-fit: contain;
+      }
+      .disclaimer-head h2 {
+        margin: 0; color: #06152f; font-family: "Outfit", "Segoe UI", sans-serif;
+        font-size: clamp(1.55rem, 4vw, 2.15rem); line-height: 1.15;
+      }
+      .disclaimer-content {
+        max-height: 42vh; overflow-y: auto; padding: 8px 28px 18px;
+        border-bottom: 1px solid #e6edf6; line-height: 1.75; font-size: 0.93rem;
+      }
+      .disclaimer-content p { margin: 0 0 14px; }
+      .disclaimer-content p:last-child { margin-bottom: 0; }
+      .disclaimer-actions { padding: 16px 28px 22px; }
+      .disclaimer-agree {
+        display: flex; align-items: flex-start; gap: 10px;
+        margin-bottom: 14px; cursor: pointer; font-weight: 800;
+      }
+      .disclaimer-agree input {
+        width: 18px; height: 18px; margin: 3px 0 0; accent-color: #075bff;
+        flex: 0 0 auto;
+      }
+      .disclaimer-button {
+        width: 100%; min-height: 48px; border: 0; border-radius: 999px;
+        background: #075bff; color: #fff; font-weight: 800; cursor: pointer;
+      }
+      .disclaimer-button:disabled { background: #cbd5e1; cursor: not-allowed; }
+      @media (max-width: 600px) {
+        .disclaimer-overlay { padding: 10px; }
+        .disclaimer-modal { width: calc(100vw - 20px); max-height: calc(100vh - 20px); }
+        .disclaimer-head { padding: 18px 18px 10px; }
+        .disclaimer-head img { width: 140px; height: 140px; }
+        .disclaimer-content { max-height: 48vh; padding: 8px 18px 14px; }
+        .disclaimer-actions { padding: 14px 18px 18px; }
+      }
+    `;
+    document.head.appendChild(style);
+
+    const overlay = document.createElement("div");
+    overlay.className = "disclaimer-overlay";
+    overlay.setAttribute("role", "presentation");
+    overlay.innerHTML = `
+      <section class="disclaimer-modal" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title" aria-describedby="disclaimer-description">
+        <div class="disclaimer-head">
+          <img src="${logoUrl}" alt="Meghpushpam">
+          <h2 id="disclaimer-title">Website Disclaimer</h2>
+        </div>
+        <div class="disclaimer-content" id="disclaimer-description">
+          <p>Welcome to Meghpushpam. The information on this website is provided for general wellness education and product awareness. It is intended to help visitors make informed choices and should not be considered medical advice or a substitute for professional consultation.</p>
+          <p>Meghpushpam makes reasonable efforts to keep website information accurate and current. However, product details, availability, descriptions and specifications may change. Please confirm all product information, intended use, pricing and availability with an authorised Meghpushpam distributor before making a decision.</p>
+          <p>No guarantee or warranty is given regarding uninterrupted access to this website or that the content is free from errors. Meghpushpam is not responsible for decisions made based solely on information displayed here. Individual results may vary.</p>
+        </div>
+        <div class="disclaimer-actions">
+          <label class="disclaimer-agree">
+            <input type="checkbox" id="disclaimer-agree-checkbox">
+            <span>I have read and agree to the disclaimer.</span>
+          </label>
+          <button type="button" class="disclaimer-button" id="disclaimer-agree-button" disabled>I Agree</button>
+        </div>
+      </section>
+    `;
+    document.body.appendChild(overlay);
+    document.body.classList.add("disclaimer-open");
+
+    const logoImage = overlay.querySelector(".disclaimer-head img");
+    logoImage.addEventListener("error", () => {
+      logoImage.src = mainScript
+        ? new URL("../images/logo.png", mainScript.src).href
+        : new URL("images/logo.png", document.baseURI).href;
+    });
+
+    const checkbox = overlay.querySelector("#disclaimer-agree-checkbox");
+    const button = overlay.querySelector("#disclaimer-agree-button");
+    checkbox.addEventListener("change", () => {
+      button.disabled = !checkbox.checked;
+    });
+    button.addEventListener("click", () => {
+      if (!checkbox.checked) return;
+      sessionStorage.setItem("meghpushpam_disclaimer_agreed", "true");
+      overlay.remove();
+      style.remove();
+      document.body.classList.remove("disclaimer-open");
+    });
+  };
+
+  initDisclaimer();
+
+  const productDetails = {
+    "leveluk-jr-iv.html": {
+      id: "leveluk-jr-iv",
+      summary: "A compact, four-plate water ionizer designed with lower power use in mind.",
+      overview: "The LEVELUK Jr IV is a compact water ionizer with four solid platinum-coated titanium electrode plates. Enagic describes it as a lower-power model suited to singles or couples.",
+      highlights: [
+        ["Four electrode plates", "Solid platinum-coated titanium plates form the electrolysis chamber."],
+        ["Compact model", "A smaller model in the LEVELUK range, described for singles or couples."],
+        ["Lower power use", "Listed at approximately 160 W."]
+      ],
+      specifications: [
+        ["Category", "Water ionizer"],
+        ["Electrode plates", "4 solid platinum-coated titanium plates"],
+        ["Electrode plate size", "135 × 75 mm"],
+        ["Water output", "4 water types"],
+        ["pH range", "2.5–11.5"],
+        ["Negative ORP", "Approx. −450 mV"],
+        ["Power consumption", "Approx. 160 W"],
+        ["Weight", "Approx. 5.3 kg"],
+        ["Dimensions (W × H × D)", "264 × 338 × 171 mm"],
+        ["Production rate", "Kangen water: 3.0–4.9 L/min; acidic water: 0.2–1.9 L/min; strong acidic water: 0.3–0.7 L/min"]
+      ]
+    },
+    "leveluk-k8.html": {
+      id: "leveluk-k8",
+      summary: "An eight-plate water ionizer with multi-voltage power and display/audio support in eight languages.",
+      overview: "The LEVELUK K8 is Enagic's eight-plate water ionizer, with a multi-voltage power supply and display/audio support in eight languages.",
+      highlights: [
+        ["Eight-plate chamber", "Eight platinum-dipped titanium electrode plates."],
+        ["Multi-voltage power", "100–240 V AC supply for compatible regions."],
+        ["Eight-language support", "Display and audio support in eight languages."]
+      ],
+      specifications: [
+        ["Category", "Water ionizer"],
+        ["Electrode plates", "8 platinum-dipped titanium plates"],
+        ["Display and audio", "8 languages"],
+        ["Water types", "5 selectable water types"],
+        ["Power supply", "100–240 V AC multi-voltage"],
+        ["Power consumption", "Approx. 230 W at maximum electrolysis"]
+      ]
+    },
+    "leveluk-sd-501.html": {
+      id: "leveluk-sd-501",
+      summary: "A continuous-flow ionizer family; the SD501DX listing features seven titanium plates and eight-language audio.",
+      overview: "The SD501 family provides continuous electrolysis and five selectable water types. Enagic's India product listing describes the SD501DX with seven titanium plates and audio notifications in eight languages.",
+      highlights: [
+        ["Five water types", "Includes Strong Kangen, Kangen, Neutral/Clean, Beauty and Strong Acidic selections."],
+        ["SD501DX plates", "The India product listing describes seven titanium plates."],
+        ["Built-in chamber", "Continuous electrolysis with a built-in electrolysis chamber."]
+      ],
+      specifications: [
+        ["Category", "Water ionizer"],
+        ["Electrode plates", "7 titanium plates (SD501DX listing)"],
+        ["Audio notifications", "8 languages (SD501DX listing)"],
+        ["Water types", "Strong Kangen, Kangen, Neutral/Clean, Beauty and Strong Acidic"],
+        ["Electrolysis chamber", "Built-in"],
+        ["Cleaning", "Automatic cleaning system"]
+      ]
+    },
+    "leveluk-sd-501-platinum.html": {
+      id: "leveluk-sd-501-platinum",
+      summary: "The seven-plate SD501 Platinum includes display and audio support in five languages.",
+      overview: "The SD501 Platinum is the five-language SD501 model. Enagic's comparison information lists seven electrode plates and the five familiar selectable water types.",
+      highlights: [
+        ["Seven electrode plates", "Platinum-coated titanium electrode plates."],
+        ["Five-language support", "English, German, French, Italian and Spanish."],
+        ["Automatic cleaning", "Automatic cleaning system listed in the product comparison."]
+      ],
+      specifications: [
+        ["Category", "Water ionizer"],
+        ["Electrode plates", "7 platinum-coated titanium plates"],
+        ["Display and audio", "5 languages: English, German, French, Italian and Spanish"],
+        ["Water types", "5 selectable water types"],
+        ["Power consumption", "Approx. 230 W at maximum electrolysis"],
+        ["Cleaning", "Automatic cleaning system"]
+      ]
+    },
+    "leveluk-super-501.html": {
+      id: "leveluk-super-501",
+      summary: "A higher-capacity home model with a dual plate configuration and twin-hose system.",
+      overview: "The LEVELUK Super 501 is designed for heavier household use. Enagic lists a dual-plate configuration, twin hoses, an electrolysis-enhancer tank and a water-pressure regulating function.",
+      highlights: [
+        ["Dual plate configuration", "Listed with 7-plate and 5-plate configurations."],
+        ["Twin-hose system", "Separate hose arrangement for its water outputs."],
+        ["Built-in enhancer tank", "Includes a built-in electrolysis-enhancer tank."]
+      ],
+      specifications: [
+        ["Category", "Water ionizer"],
+        ["Electrode plates", "7-plate and 5-plate configuration"],
+        ["Water types", "5 selectable water types"],
+        ["Water connection", "Twin-hose system"],
+        ["Enhancer", "Built-in electrolysis-enhancer tank"],
+        ["Power consumption", "Approx. 200 W"]
+      ]
+    },
+    "anespa-dx.html": {
+      id: "anespa-dx",
+      summary: "A mineral-ion bathing and shower system with a dual-cartridge design.",
+      overview: "ANESPA DX is a mineral-ion bathing and shower system. Enagic describes its dual-cartridge design as removing chlorine from bath and shower water and adding mineral ingredients.",
+      highlights: [
+        ["Bath and shower use", "Designed to provide mineral-ion water for bathing and showering."],
+        ["Dual-cartridge system", "Uses two cartridges in the system."],
+        ["Mineral ingredients", "Manufacturer information describes a blend of hot-spring ingredients and minerals."]
+      ],
+      specifications: [
+        ["Category", "Mineral-ion bath and shower system"],
+        ["Water output", "Mineral-ion water"],
+        ["Cartridge system", "Dual cartridge"],
+        ["Water flow", "Approx. 4 gallons per minute"],
+        ["Connection", "Adapter set"],
+        ["Electrode plates", "Not applicable"]
+      ]
+    }
+  };
+  const productPage = productDetails[window.location.pathname.split("/").pop()];
+  if (productPage) {
+    const overview = document.querySelector(".section .container.grid-2 > div p");
+    const summary = document.querySelector(".detail-copy > p");
+    const specTable = document.querySelector(".spec-table");
+    if (overview) overview.textContent = productPage.overview;
+    if (summary) summary.textContent = productPage.summary;
+    if (specTable) {
+      let productRecords = [];
+      try {
+        productRecords = JSON.parse(localStorage.getItem("meghpushpam_products") || "[]");
+      } catch (error) {
+        console.error("Could not load saved product specifications.", error);
+      }
+      const savedProduct = Array.isArray(productRecords) ? productRecords.find(item => item && item.id === productPage.id) : null;
+      if (summary && typeof savedProduct?.description === "string" && savedProduct.description.trim()) {
+        summary.textContent = savedProduct.description;
+      }
+      const savedSpecifications = Array.isArray(savedProduct?.specifications)
+        ? savedProduct.specifications.filter(item => Array.isArray(item) && typeof item[0] === "string" && typeof item[1] === "string" && item[0].trim() && item[1].trim())
+        : [];
+      const specifications = savedSpecifications.length ? savedSpecifications : productPage.specifications;
+      const escapeProductText = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
+      specTable.innerHTML = `<caption>Product specifications</caption><tbody>${specifications.map(([label, value]) => `<tr><th scope="row">${escapeProductText(label)}</th><td>${escapeProductText(value)}</td></tr>`).join("")}</tbody>`;
+      specTable.closest("section.section")?.classList.add("product-specifications-section");
+      const sourceNote = document.createElement("p");
+      sourceNote.className = "product-spec-source";
+      sourceNote.innerHTML = 'This specification table is maintained by Meghpushpam using manufacturer product information. Details may vary by model or region; confirm current information with an authorised distributor. <a href="https://enagic.co.in/products-3/" target="_blank" rel="noopener noreferrer">Manufacturer product information</a> · <a href="https://enagic.co.in/compare-machines/" target="_blank" rel="noopener noreferrer">Compare machines</a>.';
+      specTable.insertAdjacentElement("afterend", sourceNote);
+
+      const highlightsSection = document.createElement("section");
+      highlightsSection.className = "section section-light product-highlights";
+      highlightsSection.innerHTML = `<div class="container"><div class="section-heading"><span class="eyebrow">Product details</span><h2>Designed for everyday use</h2><p>${escapeProductText(productPage.overview)}</p></div><div class="product-highlight-grid">${productPage.highlights.map(([title, text]) => `<article class="feature-card"><span class="water-property-number">+</span><h3>${escapeProductText(title)}</h3><p>${escapeProductText(text)}</p></article>`).join("")}</div></div>`;
+      specTable.closest("section.section")?.insertAdjacentElement("afterend", highlightsSection);
+    }
+  }
+
+  const customProductId = new URLSearchParams(window.location.search).get("id");
+  if (customProductId && document.querySelector("#detailName")) {
+    try {
+      const savedProducts = JSON.parse(localStorage.getItem("meghpushpam_products") || "[]");
+      const product = Array.isArray(savedProducts) ? savedProducts.find(item => item && item.id === customProductId) : null;
+      if (product) {
+        const detailName = document.querySelector("#detailName");
+        const detailDescription = document.querySelector("#detailDescription");
+        const detailOverview = document.querySelector("#detailOverview");
+        const detailCategory = document.querySelector("#detailCategory");
+        const detailImage = document.querySelector("#detailImage");
+        const specTable = document.querySelector(".spec-table");
+        const description = String(product.description || "Product information is available from Meghpushpam.");
+        const specifications = Array.isArray(product.specifications)
+          ? product.specifications.filter(item => Array.isArray(item) && typeof item[0] === "string" && typeof item[1] === "string" && item[0].trim() && item[1].trim())
+          : [];
+        detailName.textContent = product.name || "Product";
+        document.title = `${product.name || "Product"} | Meghpushpam`;
+        detailDescription.textContent = description;
+        detailOverview.textContent = description;
+        detailCategory.textContent = product.category || "Product";
+        detailImage.src = product.image || "images/logo.png";
+        detailImage.alt = product.name || "Meghpushpam product";
+        if (specTable) {
+          const productRows = [["Category", product.category || "Product"], ...specifications];
+          if (!specifications.length) productRows.push(["Specifications", "Ask Meghpushpam for current product specifications."]);
+          const escapeProductText = value => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
+          specTable.innerHTML = `<caption>Product specifications</caption><tbody>${productRows.map(([label, value]) => `<tr><th scope="row">${escapeProductText(label)}</th><td>${escapeProductText(value)}</td></tr>`).join("")}</tbody>`;
+          const section = specTable.closest("section.section");
+          section?.classList.add("product-specifications-section");
+          const note = document.createElement("p");
+          note.className = "product-spec-source";
+          note.textContent = "Product details and specifications are managed by Meghpushpam. Confirm current information with a distributor before purchase.";
+          specTable.insertAdjacentElement("afterend", note);
+          const detailsSection = document.createElement("section");
+          detailsSection.className = "section section-light product-highlights";
+          detailsSection.innerHTML = `<div class="container"><div class="section-heading"><span class="eyebrow">Product details</span><h2>More about ${escapeProductText(product.name || "this product")}</h2><p>${escapeProductText(description)}</p></div></div>`;
+          section?.insertAdjacentElement("afterend", detailsSection);
+        }
+      }
+    } catch (error) {
+      console.error("Could not load the requested product from saved website content.", error);
+    }
+  }
+
   const distributorPhones = {
     // Add each distributor's referral ID and WhatsApp number here.
   };

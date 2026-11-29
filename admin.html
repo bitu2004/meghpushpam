@@ -7,7 +7,7 @@
   <link rel="icon" href="images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261125b">
+  <link rel="stylesheet" href="css/style.css?v=20261129products">
 </head>
 <body class="admin-body">
   <section class="admin-login" id="loginView">
@@ -82,11 +82,12 @@
           <div class="field"><label for="productName">Product Name *</label><input id="productName" required></div>
           <div class="field"><label for="productCategory">Category *</label><input id="productCategory" required></div>
           <div class="field full"><label for="productDescription">Description</label><textarea id="productDescription" rows="3"></textarea></div>
+          <div class="field full"><label for="productSpecifications">Product Specifications</label><textarea id="productSpecifications" rows="6" placeholder="Electrode plates: 4&#10;Power consumption: 160 W&#10;Weight: 5.3 kg"></textarea><small>Enter one specification per line in “Name: Value” format. These appear in the product detail table.</small></div>
           <div class="field"><label for="productImage">Image URL / Path</label><input id="productImage" placeholder="images/banner-img5.png"></div>
           <div class="field"><label for="productLink">Optional Detail Link</label><input id="productLink" placeholder="products/leveluk-k8.html"></div>
-          <div class="field full"><button class="btn btn-primary" type="submit" id="productSubmit">Add Product</button><button class="btn btn-blue-outline" type="button" id="cancelProductEdit" style="margin-left:8px">Cancel Edit</button></div>
+          <div class="field full"><button class="btn btn-primary" type="submit" id="productSubmit">Add Product</button><button class="btn btn-blue-outline" type="button" id="cancelProductEdit" style="margin-left:8px">Cancel Edit</button><div class="form-message" id="productMessage" aria-live="polite"></div></div>
         </form>
-        <div class="admin-table-wrap" style="margin-top:20px"><table class="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Image</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div>
+        <div class="admin-table-wrap" style="margin-top:20px"><table class="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Specifications</th><th>Image</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="articles">
@@ -143,6 +144,6 @@
       </section>
     </main>
   </div>
-  <script src="js/admin.js?v=20261123a"></script>
+  <script src="js/admin.js?v=20261129products"></script>
 </body>
 </html>
