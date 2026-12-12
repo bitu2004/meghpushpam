@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+/* Keep the legacy layout container independent from Tailwind's .container utility. */
+.container {
+  width: min(1180px, calc(100% - 40px));
+  max-width: none;
+  margin-inline: auto;
+}
+
+@media (min-width: 1051px) {
+  .header {
+    padding: 10px 0;
+  }
+
+  .brand img {
+    width: 112px;
+    height: 112px;
+  }
+
+  .hero {
+    min-height: 610px;
+  }
+
+  .hero-layout {
+    grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+    gap: 52px;
+  }
+
+  .hero-layout .hero-content {
+    padding-top: 32px;
+  }
+
+  .hero h1 {
+    max-width: 620px;
+    font-size: clamp(3.25rem, 4.8vw, 4.25rem);
+  }
+
+  .hero-layout .hero-content p {
+    max-width: 580px;
+  }
+
+  .hero-visual {
+    height: 430px;
+    top: 0;
+  }
+
+  .hero-visual > img {
+    width: min(390px, 88%);
+    height: 390px;
+  }
+
+  .hero-badge-one {
+    left: 10%;
+    bottom: 58px;
+  }
+
+  .hero-badge-two {
+    right: 2%;
+    top: 48px;
+  }
+}
+
+@media (max-width: 760px) {
+  .container {
+    width: calc(100% - 28px);
+  }
+}
