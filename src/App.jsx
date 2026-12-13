@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import AdminPage from './pages/AdminPage'
-import { AboutPage, ArticlePage, CompanyPage, ContactPage, DistributorPage, FaqPage, HomePage, LegalPage, NewsPage, OpportunityPage, ProductDetailPage, ProductsPage, TeamPage, WellnessPage } from './pages/ContentPages'
+import { AboutPage, ArticlePage, CompliancePage, CompanyPage, ContactPage, DistributorPage, FaqPage, HomePage, LegalPage, NewsPage, OpportunityPage, ProductDetailPage, ProductsPage, TeamPage, WellnessPage } from './pages/ContentPages'
 
 export default function App() {
   return (
@@ -24,6 +24,7 @@ export default function App() {
           <Route path="/team.html" element={<TeamPage />} />
           <Route path="/news.html" element={<NewsPage />} />
           <Route path="/faq.html" element={<FaqPage />} />
+          <Route path="/legal-compliance.html" element={<CompliancePage />} />
           <Route path="/privacy-policy.html" element={<LegalPage type="privacy" />} />
           <Route path="/terms.html" element={<LegalPage type="terms" />} />
           <Route path="/blog/:file" element={<ArticlePage />} />

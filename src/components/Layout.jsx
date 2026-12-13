@@ -9,6 +9,7 @@ const navItems = [
   ['Wellness Academy', '/wellness.html'],
   ['Business Opportunity', '/opportunity.html'],
   ['Distributor', '/distributor.html'],
+  ['Legal & Compliance', '/legal-compliance.html'],
 ]
 
 export default function Layout() {
@@ -44,6 +45,7 @@ export default function Layout() {
       '/team.html': 'Our Team | Meghpushpam',
       '/news.html': 'News & Blog | Meghpushpam',
       '/faq.html': 'FAQ | Meghpushpam',
+      '/legal-compliance.html': 'Legal & Compliance | Meghpushpam',
       '/privacy-policy.html': 'Privacy Policy | Meghpushpam',
       '/terms.html': 'Terms & Conditions | Meghpushpam',
     }
@@ -171,7 +173,7 @@ function Footer() {
         <div className="footer-grid">
           <div className="footer-brand"><img src="/images/logo.png" alt="Meghpushpam" /><p><strong style={{ color: 'white' }}>WELLNESS. WEALTH. WORLDWIDE.</strong></p><p>A brand experience focused on education, balanced living and responsible opportunity.</p></div>
           <div><h3>Explore</h3><div className="footer-links"><Link to="/about.html">About Us</Link><Link to="/company.html">Our Company</Link><Link to="/opportunity.html">Opportunities</Link><Link to="/team.html">Our Team</Link></div></div>
-          <div><h3>Resources</h3><div className="footer-links"><Link to="/products.html">Products</Link><Link to="/wellness.html">Wellness</Link><Link to="/news.html">News &amp; Blog</Link><Link to="/faq.html">FAQ</Link></div></div>
+          <div><h3>Resources</h3><div className="footer-links"><Link to="/products.html">Products</Link><Link to="/wellness.html">Wellness</Link><Link to="/news.html">News &amp; Blog</Link><Link to="/faq.html">FAQ</Link><Link to="/legal-compliance.html">Legal &amp; Compliance</Link></div></div>
           <div><h3>Stay Connected</h3><p>Receive thoughtful updates and editorial news.</p><form className="newsletter" onSubmit={subscribe}><input type="email" aria-label="Email address" placeholder="Email address" required value={email} onChange={event => setEmail(event.target.value)} /><button type="submit" aria-label="Subscribe">→</button></form><div className="footer-links" style={{ marginTop: 15 }}><Link to="/contact.html">Contact Us</Link><Link to="/privacy-policy.html">Privacy Policy</Link><Link to="/terms.html">Terms &amp; Conditions</Link></div></div>
         </div>
         <div className="footer-bottom"><span>© 2026 Meghpushpam. All rights reserved.</span><span>Meghpushpam is independent and is not Enagic's official corporate website or subsidiary.</span></div>

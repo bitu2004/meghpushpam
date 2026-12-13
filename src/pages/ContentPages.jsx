@@ -234,6 +234,139 @@ function FaqItem({ question, answer }) {
   return <div className={`faq-item ${open ? 'open' : ''}`}><button className="faq-question" type="button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{question}</button><div className="faq-answer" style={{ display: open ? 'block' : 'none' }}>{answer}</div></div>
 }
 
+export function CompliancePage() {
+  const documents = [
+    {
+      category: 'Management Systems',
+      title: 'ISO 9001:2015 Certificate',
+      description: 'Quality management system certification for Enagic International Co., Ltd.',
+      file: '/compliance/ENAGIC-ISO-9001.pdf',
+      type: 'PDF',
+    },
+    {
+      category: 'Management Systems',
+      title: 'ISO 14001:2015 Certificate',
+      description: 'Environmental management system certification issued for Enagic International Co., Ltd.',
+      file: '/compliance/ENAGIC-ISO-14001.pdf',
+      type: 'PDF',
+    },
+    {
+      category: 'Management Systems',
+      title: 'ISO 13485:2016 Certificate',
+      description: 'Quality management system certificate covering electrolysis water generators for medical use.',
+      file: '/compliance/ENAGIC-ISO-13485.pdf',
+      type: 'PDF',
+    },
+    {
+      category: 'European Conformance',
+      title: 'EU Declaration - K8',
+      description: 'Declaration of conformity for the LeveLuk K8 electrolysis water system.',
+      file: '/compliance/ENAGIC-EU-Conformity-K8.pdf',
+      type: 'PDF',
+    },
+    {
+      category: 'European Conformance',
+      title: 'EU Declaration - SD501 / JrIV',
+      description: 'Declaration of conformity for LeveLuk SD501 and LeveLuk Jr IV.',
+      file: '/compliance/ENAGIC-EU-Conformity-SD501-JrIV.pdf',
+      type: 'PDF',
+    },
+    {
+      category: 'Medical & Regulatory',
+      title: 'Japan Medical Device Marketing Authorization',
+      description: 'Certificate identifying Enagic International Co., Ltd. as a Japanese marketing authorization holder.',
+      file: '/compliance/ENAGIC-Medical-Device-Marketing-Authorization-Holder.pdf',
+      type: 'PDF',
+    },
+    {
+      category: 'Medical & Regulatory',
+      title: 'Medical Device Authorization Holder',
+      description: 'Japanese Ministry of Health, Labour and Welfare marketing authorization certificate.',
+      file: '/compliance/ENAGIC-Medical-Device-Marketing-Authorization.pdf',
+      type: 'PDF',
+    },
+    {
+      category: 'WQA Certification',
+      title: 'WQA Gold Seal Certificate',
+      description: 'Gold Seal certificate for Enagic USA and the certified facility.',
+      file: '/compliance/ENAGIC-WQA-Gold-Seal-Certificate.pdf',
+      type: 'PDF',
+    },
+    {
+      category: 'WQA Certification',
+      title: 'Official WQA Gold Seal Listing',
+      description: 'Official listing covering certified LeveLuk models and applicable WQA standards.',
+      file: '/compliance/WQA-Official-Gold-Seal.pdf',
+      type: 'PDF',
+    },
+    {
+      category: 'Patent & Trademark',
+      title: 'Kangen Water Trademark',
+      description: 'United States trademark registration document for KANGEN WATER.',
+      file: '/compliance/ENAGIC-Kangen-Water-Patent-Trademark.pdf',
+      type: 'PDF',
+    },
+    {
+      category: 'Patent & Trademark',
+      title: 'Distributor Management System Patent',
+      description: 'Japanese patent certificate for the distributor management system.',
+      file: '/compliance/ENAGIC-Patent-Distribute-Management-System.jpg.jpeg',
+      type: 'IMAGE',
+    },
+  ]
+
+  return (
+    <>
+      <PageHero
+        title="Legal & Compliance"
+        subtitle="Certificates, declarations and official supporting documentation."
+        image="/images/company-img1.png"
+      />
+      <section className="section compliance-intro">
+        <div className="container">
+          <div className="compliance-heading reveal">
+            <span className="eyebrow">Documentation library</span>
+            <h2>Verified reference documents.</h2>
+            <p>
+              Review the original manufacturer and certification records below. Documents are presented for information;
+              current validity, scope and regional applicability should be confirmed with the issuing organization.
+            </p>
+          </div>
+          <div className="compliance-grid">
+            {documents.map((document) => (
+              <article className="compliance-card reveal" key={document.title}>
+                {document.file.endsWith('.jpeg') ? (
+                  <a className="compliance-preview compliance-preview-image" href={document.file} target="_blank" rel="noreferrer" aria-label={`Open ${document.title}`}>
+                    <img src={document.file} alt={document.title} />
+                  </a>
+                ) : (
+                  <a className="compliance-preview" href={document.file} target="_blank" rel="noreferrer" aria-label={`Open ${document.title}`}>
+                    <span className="document-icon">PDF</span>
+                    <span className="document-seal">OFFICIAL<br />DOCUMENT</span>
+                  </a>
+                )}
+                <div className="compliance-card-body">
+                  <span className="compliance-category">{document.category}</span>
+                  <h3>{document.title}</h3>
+                  <p>{document.description}</p>
+                  <div className="compliance-actions">
+                    <a className="btn btn-primary" href={document.file} target="_blank" rel="noreferrer">View {document.type}</a>
+                    <a className="compliance-download" href={document.file} download>Download</a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="compliance-note reveal">
+            <strong>Important notice</strong>
+            <p>Meghpushpam is an independent distributor or brand experience and is not Enagic's official corporate website or subsidiary. Certification records remain the property of their respective issuers.</p>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
 export function LegalPage({ type }) {
   const privacy = type === 'privacy'
   return (

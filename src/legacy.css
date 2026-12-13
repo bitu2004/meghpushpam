@@ -518,6 +518,33 @@ main .section .wellness-item p{color:#d5e6f7}
 .disclaimer-agree input{width:18px;height:18px;margin:3px 0 0;accent-color:#075bff;flex:0 0 auto}
 .disclaimer-button{width:100%;min-height:48px;border:0;border-radius:999px;background:#075bff;color:white;font-weight:800;cursor:pointer}
 .disclaimer-button:disabled{background:#cbd5e1;cursor:not-allowed}
+
+.compliance-intro{background:linear-gradient(180deg,#f7fbff 0%,#fff 100%)}
+.compliance-heading{max-width:760px;margin:0 auto 48px;text-align:center}
+.compliance-heading h2{margin:12px 0 16px;color:var(--navy);font-family:"Outfit",sans-serif;font-size:clamp(2rem,4vw,3.25rem);line-height:1.08}
+.compliance-heading p{margin:0 auto;max-width:680px;line-height:1.8}
+.compliance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.compliance-card{overflow:hidden;border:1px solid #dfeaf6;border-radius:20px;background:white;box-shadow:0 10px 30px rgba(6,21,47,.055);transition:.3s ease}
+.compliance-card:hover{transform:translateY(-6px);box-shadow:0 20px 45px rgba(6,21,47,.11);border-color:#bfd5ef}
+.compliance-preview{height:210px;display:grid;place-items:center;position:relative;overflow:hidden;border-bottom:1px solid #edf3f8;background:linear-gradient(145deg,#eef7ff,#dcecff)}
+.compliance-preview:before{content:"";position:absolute;width:180px;height:180px;border:18px solid rgba(7,91,255,.055);border-radius:50%;right:-90px;bottom:-95px}
+.document-icon{position:relative;width:74px;height:94px;display:grid;place-items:center;border-radius:8px 8px 12px 12px;background:white;color:var(--blue);box-shadow:0 12px 28px rgba(6,21,47,.14);font-size:.72rem;font-weight:900;letter-spacing:.08em}
+.document-icon:before{content:"";position:absolute;top:58px;width:44px;height:3px;border-radius:3px;background:var(--cyan);box-shadow:0 12px 0 #b9cce2,0 24px 0 #b9cce2}
+.document-seal{position:absolute;right:18px;bottom:16px;width:68px;height:68px;border:2px solid rgba(39,132,203,.28);border-radius:50%;display:grid;place-items:center;text-align:center;color:#4d718e;font-size:.48rem;font-weight:900;line-height:1.25;letter-spacing:.06em}
+.compliance-preview-image{padding:18px;background:#edf4f7}
+.compliance-preview-image img{width:100%;height:174px;object-fit:contain;border-radius:8px;box-shadow:0 8px 22px rgba(6,21,47,.12);background:white}
+.compliance-card-body{padding:24px}
+.compliance-category{display:block;margin-bottom:9px;color:var(--electric);font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.12em}
+.compliance-card h3{min-height:48px;margin:0 0 10px;color:var(--navy);font-family:"Outfit",sans-serif;font-size:1.22rem;line-height:1.25}
+.compliance-card p{min-height:74px;margin:0 0 18px;color:#64748b!important;font-size:.9rem!important;line-height:1.65}
+.compliance-actions{display:flex;align-items:center;gap:14px}
+.compliance-actions .btn{min-height:44px;padding:11px 18px;font-size:.82rem}
+.compliance-download{color:var(--blue);font-size:.82rem;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.compliance-note{margin-top:34px;padding:22px 24px;border:1px solid #dceaf7;border-left:4px solid var(--cyan);border-radius:14px;background:white}
+.compliance-note strong{display:block;margin-bottom:5px;color:var(--navy)}
+.compliance-note p{margin:0!important;font-size:.88rem!important;line-height:1.7}
+@media(max-width:1050px){.compliance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.compliance-grid{grid-template-columns:1fr}.compliance-preview{height:190px}.compliance-card h3,.compliance-card p{min-height:0}.compliance-card-body{padding:21px}.compliance-actions{justify-content:space-between}}
 @media(max-width:600px){
   .disclaimer-overlay{padding:10px}
   .disclaimer-modal{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}
