@@ -147,29 +147,36 @@ export function ContactPage() {
   const location = useLocation()
   const [message,setMessage] = useState('')
   const [status,setStatus] = useState('')
+  const [statusType,setStatusType] = useState('success')
   const params = new URLSearchParams(location.search)
   const submit = event => {
-    event.preventEvent?.()
     event.preventDefault()
     const form = event.currentTarget
-    if (!form.checkValidity()) { form.reportValidity(); setStatus('Please complete the required fields before submitting.'); return }
+    if (!form.checkValidity()) { form.reportValidity(); setStatusType('error'); setStatus('Please complete the required fields before submitting.'); return }
     const ref = params.get('ref')
     if (ref) {
+      setStatusType('error')
       setStatus(`Please use the distributor referral link associated with "${ref}". WhatsApp details must be configured by the website owner.`)
       return
     }
-    setStatus('This static form is not connected to a secure backend or form service. Your information has not been delivered.')
     try {
       const submissions = JSON.parse(localStorage.getItem('meghpushpam_enquiries') || '[]')
-      const data = Object.fromEntries(new FormData(event.currentTarget).entries())
+      if (!Array.isArray(submissions)) throw new Error('Stored enquiries must be an array.')
+      const data = Object.fromEntries(new FormData(form).entries())
       submissions.unshift({ id: Date.now(), createdAt: new Date().toISOString(), ...data })
       localStorage.setItem('meghpushpam_enquiries', JSON.stringify(submissions))
-    } catch (_) {}
+      setStatusType('success')
+      setStatus('Your enquiry has been saved in this browser and is visible in Admin > Enquiries. It has not been sent to a server.')
+    } catch (error) {
+      console.error('Unable to save the enquiry in this browser.', error)
+      setStatusType('error')
+      setStatus('Unable to save your enquiry in this browser. Please try again or contact us directly.')
+    }
   }
   return (
     <>
       <PageHero title="Contact Us" subtitle="Tell us what you would like to know." image="/images/company-img1.png" />
-      <section className="section"><div className="container grid-2"><div><span className="eyebrow">Get in touch</span><h2 style={{ fontFamily:'Outfit',fontSize:'clamp(2rem,4vw,3.2rem)',color:'var(--navy)',margin:'12px 0 20px' }}>Start a conversation.</h2><p style={{ lineHeight:1.8 }}>Ask about a free water demo, product details or the Meghpushpam opportunity.</p></div><form className="feature-card" id="demo-form" onSubmit={submit} noValidate={false}><div className="form-grid"><div className="field"><label htmlFor="name">Full Name *</label><input id="name" name="name" required /></div><div className="field"><label htmlFor="email">Email Address *</label><input id="email" name="email" type="email" required /></div><div className="field"><label htmlFor="phone">Phone Number</label><input id="phone" name="phone" type="tel" /></div><div className="field"><label htmlFor="subject">Subject *</label><input id="subject" name="subject" required defaultValue={params.get('product') ? `Product enquiry: ${params.get('product')}` : ''} /></div><div className="field full"><label htmlFor="type">Enquiry Type *</label><select id="type" name="type" required defaultValue={params.get('type') === 'demo' ? 'Free water demo' : params.get('type') === 'dtm' ? 'Distributor Training Meeting' : params.get('product') ? 'Product enquiry' : ''}><option value="">Choose one</option><option>Free water demo</option><option>Distributor Training Meeting</option><option>Product enquiry</option><option>Wellness information</option><option>Business opportunity</option><option>General question</option></select></div><div className="field full"><label htmlFor="message">Message *</label><textarea id="message" name="message" rows="5" required value={message} onChange={e=>setMessage(e.target.value)} /></div><div className="field full"><label><input type="checkbox" required /> I consent to the use of this information for responding to my enquiry. *</label></div><div className="field full"><button className="btn btn-primary" type="submit">Send Enquiry</button>{status && <div className="form-message error" role="status" style={{ display:'block' }}>{status}</div>}</div></div></form></div></section>
+      <section className="section"><div className="container grid-2"><div><span className="eyebrow">Get in touch</span><h2 style={{ fontFamily:'Outfit',fontSize:'clamp(2rem,4vw,3.2rem)',color:'var(--navy)',margin:'12px 0 20px' }}>Start a conversation.</h2><p style={{ lineHeight:1.8 }}>Ask about a free water demo, product details or the Meghpushpam opportunity.</p></div><form className="feature-card" id="demo-form" onSubmit={submit} noValidate={false}><div className="form-grid"><div className="field"><label htmlFor="name">Full Name *</label><input id="name" name="name" required /></div><div className="field"><label htmlFor="email">Email Address *</label><input id="email" name="email" type="email" required /></div><div className="field"><label htmlFor="phone">Phone Number</label><input id="phone" name="phone" type="tel" /></div><div className="field"><label htmlFor="subject">Subject *</label><input id="subject" name="subject" required defaultValue={params.get('product') ? `Product enquiry: ${params.get('product')}` : ''} /></div><div className="field full"><label htmlFor="type">Enquiry Type *</label><select id="type" name="type" required defaultValue={params.get('type') === 'demo' ? 'Free water demo' : params.get('type') === 'dtm' ? 'Distributor Training Meeting' : params.get('product') ? 'Product enquiry' : ''}><option value="">Choose one</option><option>Free water demo</option><option>Distributor Training Meeting</option><option>Product enquiry</option><option>Wellness information</option><option>Business opportunity</option><option>General question</option></select></div><div className="field full"><label htmlFor="message">Message *</label><textarea id="message" name="message" rows="5" required value={message} onChange={e=>setMessage(e.target.value)} /></div><div className="field full"><label><input type="checkbox" required /> I consent to the use of this information for responding to my enquiry. *</label></div><div className="field full"><button className="btn btn-primary" type="submit">Send Enquiry</button>{status && <div className={`form-message ${statusType}`} role="status" style={{ display:'block' }}>{status}</div>}</div></div></form></div></section>
     </>
   )
 }
