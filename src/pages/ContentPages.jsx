@@ -9,6 +9,7 @@ export function PageHero({ title, subtitle, image }) {
   )
 }
 
+
 export function HomePage() {
   const [waterType, setWaterType] = useState({ title: 'Strong Kangen Water', ph: 'pH 11.5' })
   const waterTypes = [

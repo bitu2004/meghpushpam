@@ -10,6 +10,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
+    
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

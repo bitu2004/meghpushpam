@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import initSqlJs from 'sql.js'
 
+v
 const app = express()
 const port = Number(process.env.PORT || 5174)
 const dataDir = path.resolve(process.env.DATA_DIR || path.join(process.cwd(), 'data'))

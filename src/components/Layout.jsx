@@ -155,6 +155,7 @@ export default function Layout() {
   )
 }
 
+
 function Footer() {
   const [email, setEmail] = useState('')
   const subscribe = async event => {

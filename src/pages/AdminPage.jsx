@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 const tabs = ['dashboard','enquiries','subscribers','settings','products','articles','content','pages']
 
+
 export default function AdminPage() {
   const [active,setActive] = useState(false)
   const [checking,setChecking] = useState(true)

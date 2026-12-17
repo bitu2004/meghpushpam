@@ -18,6 +18,7 @@ npm run build
 npm run preview
 ```
 
+s
 ## Structure
 
 - React application: `src/`

@@ -437,6 +437,7 @@ h1,h2,h3,h4,p{margin-top:0}
 .hidden{display:none!important}
 @media(max-width:760px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{position:sticky;top:0;z-index:20}.admin-sidebar img{display:none}.admin-nav{grid-template-columns:repeat(3,1fr)}.admin-nav button{text-align:center;font-size:.72rem;padding:9px 5px}.admin-main{padding:18px 12px}.admin-cards{grid-template-columns:1fr}.admin-topbar{align-items:flex-start;gap:12px}}
 
+
 main .section p{color:#46566c;font-size:1.04rem}
 main .section .wellness-item p{color:#d5e6f7}
 .product-image{height:340px}
