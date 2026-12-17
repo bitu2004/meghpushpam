@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 export function PageHero({ title, subtitle, image }) {
   return (
@@ -91,14 +91,21 @@ export function ProductsPage() {
   const [query,setQuery] = useState('')
   const [category,setCategory] = useState('all')
   const [sort,setSort] = useState('')
+  const [remoteProducts,setRemoteProducts] = useState(null)
+  useEffect(() => {
+    fetch('/api/products').then(r=>r.ok?r.json():null).then(body=>{
+      if (body?.products) setRemoteProducts(body.products.map(p=>[p.category,p.slug,p.image,p.name,p.description]))
+    }).catch(()=>{})
+  },[])
   const products = useMemo(() => {
-    const filtered = catalog.filter(([cat,, ,name]) => (category === 'all' || cat === category) && name.toLowerCase().includes(query.toLowerCase()))
+    const source = remoteProducts || catalog
+    const filtered = source.filter(([cat,, ,name]) => (category === 'all' || cat === category) && name.toLowerCase().includes(query.toLowerCase()))
     return sort === 'name' ? [...filtered].sort((a,b) => a[3].localeCompare(b[3])) : filtered
   }, [query,category,sort])
   return (
     <>
       <PageHero title="Our Products" subtitle="Explore the range represented on this website." image="/images/banner-img5.png" />
-      <section className="section"><div className="container"><div className="product-toolbar reveal"><input className="search-input" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search products" aria-label="Search products" /><select className="filter-select" value={category} onChange={e=>setCategory(e.target.value)} aria-label="Filter products"><option value="all">All categories</option><option value="water">Water ionizers</option><option value="spa">Spa</option><option value="filtration">Filtration</option><option value="wellness">Other wellness products</option></select><select className="filter-select" value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort products"><option value="">Featured</option><option value="name">Sort by name</option></select></div><div className="product-grid">{products.map(([cat,file,image,name,description]) => <article className="product-card reveal" data-category={cat} data-name={name} key={name}><Link className="product-image" to={file === 'emGuarde' ? '/contact.html?product=emGuarde' : `/products/${file}`}><img src={image} alt={name} /></Link><div className="product-info"><span className="product-category">{cat}</span><h3>{name}</h3><p>{description}</p><Link className="btn btn-blue-outline" to={file === 'emGuarde' ? '/contact.html?product=emGuarde' : `/products/${file}`}>{file === 'emGuarde' ? 'Ask About emGuarde' : 'View Details'}</Link></div></article>)}</div></div></section>
+      <section className="section"><div className="container"><div className="product-toolbar reveal"><input className="search-input" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search products" aria-label="Search products" /><select className="filter-select" value={category} onChange={e=>setCategory(e.target.value)} aria-label="Filter products"><option value="all">All categories</option><option value="water">Water ionizers</option><option value="spa">Spa</option><option value="filtration">Filtration</option><option value="wellness">Other wellness products</option></select><select className="filter-select" value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort products"><option value="">Featured</option><option value="name">Sort by name</option></select></div><div className="product-grid">{products.map(([cat,file,image,name,description]) => <article className="product-card reveal" data-category={cat} data-name={name} key={name}><Link className="product-image" to={file.toLowerCase() === 'emguarde' ? '/contact.html?product=emGuarde' : `/products/${file}`}><img src={image} alt={name} /></Link><div className="product-info"><span className="product-category">{cat}</span><h3>{name}</h3><p>{description}</p><Link className="btn btn-blue-outline" to={file.toLowerCase() === 'emguarde' ? '/contact.html?product=emGuarde' : `/products/${file}`}>{file.toLowerCase() === 'emguarde' ? 'Ask About emGuarde' : 'View Details'}</Link></div></article>)}</div></div></section>
       <section className="cta-band"><div className="container reveal"><h2>Need help choosing?</h2><Link className="btn" style={{ background:'white',color:'var(--blue)' }} to="/contact.html">Make an Enquiry</Link></div></section>
     </>
   )
@@ -149,28 +156,26 @@ export function ContactPage() {
   const [status,setStatus] = useState('')
   const [statusType,setStatusType] = useState('success')
   const params = new URLSearchParams(location.search)
-  const submit = event => {
+  const submit = async event => {
     event.preventDefault()
     const form = event.currentTarget
     if (!form.checkValidity()) { form.reportValidity(); setStatusType('error'); setStatus('Please complete the required fields before submitting.'); return }
     const ref = params.get('ref')
-    if (ref) {
-      setStatusType('error')
-      setStatus(`Please use the distributor referral link associated with "${ref}". WhatsApp details must be configured by the website owner.`)
-      return
-    }
     try {
-      const submissions = JSON.parse(localStorage.getItem('meghpushpam_enquiries') || '[]')
-      if (!Array.isArray(submissions)) throw new Error('Stored enquiries must be an array.')
       const data = Object.fromEntries(new FormData(form).entries())
-      submissions.unshift({ id: Date.now(), createdAt: new Date().toISOString(), ...data })
-      localStorage.setItem('meghpushpam_enquiries', JSON.stringify(submissions))
+      const response = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({...data, referral: ref || '', consent: true})
+      })
+      if (!response.ok) throw new Error('Unable to submit enquiry')
       setStatusType('success')
-      setStatus('Your enquiry has been saved in this browser and is visible in Admin > Enquiries. It has not been sent to a server.')
+      setStatus('Your enquiry has been submitted securely.')
+      form.reset()
     } catch (error) {
-      console.error('Unable to save the enquiry in this browser.', error)
+      console.error('Unable to submit the enquiry.', error)
       setStatusType('error')
-      setStatus('Unable to save your enquiry in this browser. Please try again or contact us directly.')
+      setStatus('Unable to submit your enquiry. Please try again or contact us directly.')
     }
   }
   return (

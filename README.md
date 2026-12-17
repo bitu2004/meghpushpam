@@ -24,28 +24,23 @@ npm run preview
 - Public assets: `public/images/`
 - SEO files: `public/robots.txt` and `public/sitemap.xml`
 
-## Deploy frontend to Render
+## Deploy to Render
 
-Create a **Static Site** in Render and connect this repository:
+Create a **Web Service** in Render and connect this repository:
 
 - Branch: `main`
 - Root Directory: leave blank
 - Build Command: `npm install && npm run build`
-- Publish Directory: `dist`
+- Start Command: `npm run server`
 
-Add a Render rewrite rule so direct visits and refreshes on React Router URLs work:
+- Build Command: `npm install && npm run build`
+- Start Command: `npm run server`
+- Add persistent disk storage and set `DATA_DIR` to the mounted data directory.
 
-- Source: `/*`
-- Destination: `/index.html`
-- Action: `Rewrite`
+## Secure Admin Panel
 
-Do not add a backend service for this frontend-only deployment. Review the contact, newsletter and admin limitations below before publishing.
+The admin is available at `/admin.html`.
 
-## Static Admin Panel
+Provision the administrator before deployment with `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables. On a first local run without these variables, the server prints a one-time temporary password to the server console. Change the temporary password immediately through Admin > Settings.
 
-The React admin demo is available at `/admin.html`.
-
-- Admin ID: `admin`
-- Password: `meghpushpam2026`
-
-This is a browser-only demonstration panel. It stores form submissions and settings in localStorage and is not secure for public production use. Contact and newsletter submissions are not delivered to a server. A real deployment requires server-side authentication, database storage and secure form handling.
+The server stores authoritative records in a SQLite-compatible database file, uses HTTP-only secure sessions, bcrypt password hashing, login rate limiting, and protected admin APIs. Browser localStorage is no longer used for enquiries or subscriptions.

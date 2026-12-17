@@ -157,14 +157,19 @@ export default function Layout() {
 
 function Footer() {
   const [email, setEmail] = useState('')
-  const subscribe = event => {
+  const subscribe = async event => {
     event.preventDefault()
     if (!email) return
     try {
-      const subscribers = JSON.parse(localStorage.getItem('meghpushpam_subscribers') || '[]')
-      subscribers.unshift({ id: Date.now(), email, createdAt: new Date().toISOString() })
-      localStorage.setItem('meghpushpam_subscribers', JSON.stringify(subscribers))
-    } catch (_) {}
+      const response = await fetch('/api/subscribers', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({email})
+      })
+      if (!response.ok) throw new Error('Unable to subscribe')
+    } catch {
+      return
+    }
     setEmail('')
   }
   return (
