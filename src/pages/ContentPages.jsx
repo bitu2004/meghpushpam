@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 export function PageHero({ title, subtitle, image }) {
   return (
@@ -84,29 +84,53 @@ const catalog = [
   ['water','leveluk-k8.html','/images/banner-img5.png','LEVELUK K8','Explore this LEVELUK model and available information.'],
   ['water','leveluk-super-501.html','/images/banner-img6.png','LEVELUK Super 501','A model in the Super 501 product family.'],
   ['spa','anespa-dx.html','/images/banner-img7.png','ANESPA DX','A lifestyle shower spa solution represented in the range.'],
-  ['filtration','enaguarde.html','/images/banner-img8.png','ENAGuarde','Explore the ENAGuarde filtration product overview.'],
+  ['filtration','enaguarde.html','','ENAGuarde','Explore the ENAGuarde filtration product overview.'],
   ['wellness','emGuarde','/images/banner-img8.png','emGuarde','Ask a distributor for product information about emGuarde.'],
 ]
 
 export function ProductsPage() {
   const [query,setQuery] = useState('')
+  const [searchTerm,setSearchTerm] = useState('')
   const [category,setCategory] = useState('all')
   const [sort,setSort] = useState('')
   const [remoteProducts,setRemoteProducts] = useState(null)
   useEffect(() => {
-    fetch('/api/products').then(r=>r.ok?r.json():null).then(body=>{
-      if (body?.products) setRemoteProducts(body.products.map(p=>[p.category,p.slug,p.image,p.name,p.description]))
-    }).catch(()=>{})
+    const timer=window.setTimeout(()=>setSearchTerm(query.trim().toLowerCase()),180)
+    return ()=>window.clearTimeout(timer)
+  },[query])
+  useEffect(() => {
+    fetch('/api/products').then(response=>{
+      if (!response.ok) throw new Error('Unable to load products')
+      return response.json()
+    }).then(body=>setRemoteProducts(body.products.map(p=>[p.category,p.slug,p.id==='enaguarde'&&p.image==='/images/banner-img8.png'?'':p.image,p.name,p.description,p.id,p.model||p.name])))
+      .catch(error=>console.error('Unable to load the product catalog.',error))
   },[])
   const products = useMemo(() => {
     const source = remoteProducts || catalog
-    const filtered = source.filter(([cat,, ,name]) => (category === 'all' || cat === category) && name.toLowerCase().includes(query.toLowerCase()))
+    const filtered = source.filter(([cat,slug,,name,description,id,model]) => {
+      if (category !== 'all' && cat !== category) return false
+      const searchable=`${name} ${model||''} ${slug} ${cat} ${description||''} ${id||''}`.toLowerCase()
+      return !searchTerm || searchTerm.split(/\s+/).every(term => searchable.includes(term) || searchable.split(/[\s/-]+/).some(word => {
+        if (term.length<5 || Math.abs(word.length-term.length)>1) return false
+        let differences=0
+        for (let i=0,j=0;i<word.length&&j<term.length;i++,j++) {
+          if (word[i]!==term[j]) {
+            differences++
+            if (word.length>term.length) j--
+            if (term.length>word.length) i--
+            if (differences>1) return false
+          }
+        }
+        return differences<=1
+      }))
+    })
     return sort === 'name' ? [...filtered].sort((a,b) => a[3].localeCompare(b[3])) : filtered
-  }, [query,category,sort])
+  }, [searchTerm,category,sort,remoteProducts])
+  const resetFilters=()=>{setQuery('');setCategory('all');setSort('')}
   return (
     <>
       <PageHero title="Our Products" subtitle="Explore the range represented on this website." image="/images/banner-img5.png" />
-      <section className="section"><div className="container"><div className="product-toolbar reveal"><input className="search-input" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search products" aria-label="Search products" /><select className="filter-select" value={category} onChange={e=>setCategory(e.target.value)} aria-label="Filter products"><option value="all">All categories</option><option value="water">Water ionizers</option><option value="spa">Spa</option><option value="filtration">Filtration</option><option value="wellness">Other wellness products</option></select><select className="filter-select" value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort products"><option value="">Featured</option><option value="name">Sort by name</option></select></div><div className="product-grid">{products.map(([cat,file,image,name,description]) => <article className="product-card reveal" data-category={cat} data-name={name} key={name}><Link className="product-image" to={file.toLowerCase() === 'emguarde' ? '/contact.html?product=emGuarde' : `/products/${file}`}><img src={image} alt={name} /></Link><div className="product-info"><span className="product-category">{cat}</span><h3>{name}</h3><p>{description}</p><Link className="btn btn-blue-outline" to={file.toLowerCase() === 'emguarde' ? '/contact.html?product=emGuarde' : `/products/${file}`}>{file.toLowerCase() === 'emguarde' ? 'Ask About emGuarde' : 'View Details'}</Link></div></article>)}</div></div></section>
+      <section className="section"><div className="container"><div className="product-toolbar reveal"><input className="search-input" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search products" aria-label="Search by name, model, category or product ID" /><select className="filter-select" value={category} onChange={e=>setCategory(e.target.value)} aria-label="Filter products"><option value="all">All categories</option><option value="water">Water ionizers</option><option value="spa">Spa</option><option value="filtration">Filtration</option><option value="wellness">Other wellness products</option></select><select className="filter-select" value={sort} onChange={e=>setSort(e.target.value)} aria-label="Sort products"><option value="">Featured</option><option value="name">Sort by name</option></select><button type="button" className="btn btn-blue-outline" onClick={resetFilters}>Reset Filters</button></div><p role="status" aria-live="polite">{products.length} {products.length===1?'product':'products'} found</p>{products.length ? <div className="product-grid">{products.map(([cat,file,image,name,description,id]) => <article className="product-card reveal" data-category={cat} data-name={name} key={id||file}><Link className="product-image" to={`/products/${file}`}>{image?<img src={image} alt={name} />:<span className="product-image-placeholder">Approved product image pending</span>}</Link><div className="product-info"><span className="product-category">{cat}</span><h3>{name}</h3><p>{description}</p><Link className="btn btn-blue-outline" to={`/products/${file}`}>View Details</Link></div></article>)}</div>:<div className="feature-card" role="status"><h2>No products found</h2><p>Try a different search or reset the filters.</p><button type="button" className="btn btn-blue-outline" onClick={resetFilters}>Clear Search and Filters</button></div>}</div></section>
       <section className="cta-band"><div className="container reveal"><h2>Need help choosing?</h2><Link className="btn" style={{ background:'white',color:'var(--blue)' }} to="/contact.html">Make an Enquiry</Link></div></section>
     </>
   )
@@ -119,15 +143,37 @@ const productDetails = {
   'leveluk-sd-501-platinum.html': { name:'LEVELUK SD 501 Platinum', summary:'The seven-plate SD501 Platinum with five-language support.', image:'/images/banner-img4.png', specs:[['Electrode plates','7 platinum-coated titanium plates'],['Display and audio','5 languages'],['Water types','5'],['Cleaning','Automatic']] },
   'leveluk-super-501.html': { name:'LEVELUK Super 501', summary:'A higher-capacity home model with a dual plate configuration and twin-hose system.', image:'/images/banner-img6.png', specs:[['Electrode plates','7-plate and 5-plate configuration'],['Water types','5'],['Connection','Twin-hose system'],['Power consumption','Approx. 200 W']] },
   'anespa-dx.html': { name:'ANESPA DX', summary:'A mineral-ion bathing and shower system with a dual-cartridge design.', image:'/images/banner-img7.png', specs:[['Category','Mineral-ion bath and shower system'],['Water output','Mineral-ion water'],['Cartridge system','Dual cartridge'],['Water flow','Approx. 4 gallons per minute']] },
-  'enaguarde.html': { name:'ENAGuarde', summary:'A filtration product represented in the Meghpushpam catalog.', image:'/images/banner-img8.png', specs:[['Category','Filtration'],['Current details','Confirm specifications with an authorised distributor']] },
+  'enaguarde.html': { name:'ENAGuarde', summary:'A filtration product represented in the Meghpushpam catalog.', image:'', specs:[['Category','Filtration'],['Current details','Confirm specifications with an authorised distributor']] },
+  'emguarde': { name:'emGuarde', summary:'Product details and specifications are available from an authorised distributor.', image:'/images/banner-img8.png', specs:[['Category','Other wellness products'],['Current specifications','Please request current manufacturer-approved details']] },
 }
 
 export function ProductDetailPage() {
   const { file } = useParams()
-  const product = productDetails[file] || { name:'Product',summary:'Product information is available from Meghpushpam.',image:'/images/logo.png',specs:[['Specifications','Ask Meghpushpam for current product specifications.']] }
+  const [remoteProduct,setRemoteProduct] = useState(null)
+  const [loaded,setLoaded] = useState(false)
+  const [catalogLoaded,setCatalogLoaded] = useState(false)
+  useEffect(()=>{
+    let active=true
+    fetch('/api/products').then(response=>{
+      if (!response.ok) throw new Error('Unable to load product details')
+      return response.json()
+    }).then(body=>{
+      if (active) setCatalogLoaded(true)
+      if (active) setRemoteProduct(body.products.find(product=>product.slug.toLowerCase()===file.toLowerCase())||null)
+    }).catch(error=>console.error('Unable to load product details.',error)).finally(()=>{if(active)setLoaded(true)})
+    return ()=>{active=false}
+  },[file])
+  const storedProduct=remoteProduct&&{
+    id:remoteProduct.id,name:remoteProduct.name,model:remoteProduct.model||remoteProduct.name,
+    summary:remoteProduct.description,image:remoteProduct.id==='enaguarde'&&remoteProduct.image==='/images/banner-img8.png'?'':remoteProduct.image,
+    specs:Array.isArray(remoteProduct.specifications)?remoteProduct.specifications:[]
+  }
+  const product = catalogLoaded ? storedProduct : productDetails[file]
+  if (!product && !loaded) return <section className="section"><div className="container">Loading product details…</div></section>
+  if (!product) return <PageHero title="Product not found" subtitle="This product may be unavailable or unpublished." image="/images/banner-img5.png" />
   return (
     <>
-      <section className="product-detail-hero"><div className="container detail-grid"><div className="detail-image"><img src={product.image} alt={product.name} /></div><div className="detail-copy"><span className="eyebrow">Product detail</span><h1>{product.name}</h1><p>{product.summary}</p><Link className="btn btn-primary" to={`/contact.html?product=${encodeURIComponent(product.name)}#demo-form`}>Ask About This Product</Link></div></div></section>
+      <section className="product-detail-hero"><div className="container detail-grid"><div className="detail-image">{product.image?<img src={product.image} alt={product.name} />:<div className="product-image-placeholder">Approved product image pending</div>}</div><div className="detail-copy"><span className="eyebrow">Product detail</span><h1>{product.name}</h1><p>{product.summary}</p><Link className="btn btn-primary" to={`/contact.html?product=${encodeURIComponent(product.name)}&productId=${encodeURIComponent(product.id||file)}&model=${encodeURIComponent(product.model||product.name)}&type=product#demo-form`}>Make an Enquiry</Link></div></div></section>
       <section className="section product-specifications-section"><div className="container grid-2"><div><table className="spec-table"><caption>Product specifications</caption><tbody>{product.specs.map(([label,value]) => <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table><p className="product-spec-source">Details may vary by model or region. Confirm current information with an authorised distributor.</p></div></div></section>
     </>
   )
@@ -156,33 +202,59 @@ export function ContactPage() {
   const [message,setMessage] = useState('')
   const [status,setStatus] = useState('')
   const [statusType,setStatusType] = useState('success')
+  const [submitting,setSubmitting] = useState(false)
+  const requestKey=useRef(null)
   const params = new URLSearchParams(location.search)
   const submit = async event => {
     event.preventDefault()
     const form = event.currentTarget
     if (!form.checkValidity()) { form.reportValidity(); setStatusType('error'); setStatus('Please complete the required fields before submitting.'); return }
     const ref = params.get('ref')
+    setSubmitting(true)
     try {
       const data = Object.fromEntries(new FormData(form).entries())
+      if (!requestKey.current) requestKey.current=window.crypto.randomUUID()
       const response = await fetch('/api/enquiries', {
         method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({...data, referral: ref || '', consent: true})
+        headers: {'Content-Type':'application/json','Idempotency-Key':requestKey.current},
+        body: JSON.stringify({...data, referral: ref || '', consent: true, productId:params.get('productId')||'', productModel:params.get('model')||''})
       })
-      if (!response.ok) throw new Error('Unable to submit enquiry')
+      const result=await response.json()
+      if (!response.ok) throw new Error(result.error||'Unable to submit enquiry')
       setStatusType('success')
-      setStatus('Your enquiry has been submitted securely.')
+      setStatus(`Your enquiry has been submitted securely. Reference: ${result.reference}`)
+      requestKey.current=null
       form.reset()
+      setMessage('')
     } catch (error) {
       console.error('Unable to submit the enquiry.', error)
       setStatusType('error')
       setStatus('Unable to submit your enquiry. Please try again or contact us directly.')
+    } finally {
+      setSubmitting(false)
     }
   }
   return (
     <>
       <PageHero title="Contact Us" subtitle="Tell us what you would like to know." image="/images/company-img1.png" />
-      <section className="section"><div className="container grid-2"><div><span className="eyebrow">Get in touch</span><h2 style={{ fontFamily:'Outfit',fontSize:'clamp(2rem,4vw,3.2rem)',color:'var(--navy)',margin:'12px 0 20px' }}>Start a conversation.</h2><p style={{ lineHeight:1.8 }}>Ask about a free water demo, product details or the Meghpushpam opportunity.</p></div><form className="feature-card" id="demo-form" onSubmit={submit} noValidate={false}><div className="form-grid"><div className="field"><label htmlFor="name">Full Name *</label><input id="name" name="name" required /></div><div className="field"><label htmlFor="email">Email Address *</label><input id="email" name="email" type="email" required /></div><div className="field"><label htmlFor="phone">Phone Number</label><input id="phone" name="phone" type="tel" /></div><div className="field"><label htmlFor="subject">Subject *</label><input id="subject" name="subject" required defaultValue={params.get('product') ? `Product enquiry: ${params.get('product')}` : ''} /></div><div className="field full"><label htmlFor="type">Enquiry Type *</label><select id="type" name="type" required defaultValue={params.get('type') === 'demo' ? 'Free water demo' : params.get('type') === 'dtm' ? 'Distributor Training Meeting' : params.get('product') ? 'Product enquiry' : ''}><option value="">Choose one</option><option>Free water demo</option><option>Distributor Training Meeting</option><option>Product enquiry</option><option>Wellness information</option><option>Business opportunity</option><option>General question</option></select></div><div className="field full"><label htmlFor="message">Message *</label><textarea id="message" name="message" rows="5" required value={message} onChange={e=>setMessage(e.target.value)} /></div><div className="field full"><label><input type="checkbox" required /> I consent to the use of this information for responding to my enquiry. *</label></div><div className="field full"><button className="btn btn-primary" type="submit">Send Enquiry</button>{status && <div className={`form-message ${statusType}`} role="status" style={{ display:'block' }}>{status}</div>}</div></div></form></div></section>
+      <section className="section"><div className="container grid-2">
+        <div><span className="eyebrow">Get in touch</span><h2 style={{ fontFamily:'Outfit',fontSize:'clamp(2rem,4vw,3.2rem)',color:'var(--navy)',margin:'12px 0 20px' }}>Start a conversation.</h2><p style={{ lineHeight:1.8 }}>Ask about a free water demo, product details or the Meghpushpam opportunity.</p></div>
+        <form className="feature-card" id="demo-form" onSubmit={submit}>
+          <input type="hidden" name="productId" value={params.get('productId')||''} />
+          <input type="hidden" name="productModel" value={params.get('model')||''} />
+          <input type="text" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" style={{position:'absolute',left:'-10000px'}} />
+          <div className="form-grid">
+            <div className="field"><label htmlFor="name">Full Name *</label><input id="name" name="name" autoComplete="name" required /></div>
+            <div className="field"><label htmlFor="email">Email Address *</label><input id="email" name="email" type="email" autoComplete="email" required /></div>
+            <div className="field"><label htmlFor="phone">Phone Number</label><input id="phone" name="phone" type="tel" autoComplete="tel" pattern={'[+()0-9.\\s-]{7,25}'} title="Enter a valid phone number" /></div>
+            <div className="field"><label htmlFor="subject">Subject *</label><input id="subject" name="subject" required defaultValue={params.get('product') ? `Product enquiry: ${params.get('product')}` : ''} /></div>
+            <div className="field full"><label htmlFor="type">Enquiry Type *</label><select id="type" name="type" required defaultValue={params.get('type') === 'demo' ? 'Free water demo' : params.get('type') === 'dtm' ? 'Distributor Training Meeting' : params.get('type') === 'product' || params.get('product') ? 'Product enquiry' : ''}><option value="">Choose one</option><option>Free water demo</option><option>Distributor Training Meeting</option><option>Product enquiry</option><option>Wellness information</option><option>Business opportunity</option><option>General question</option></select></div>
+            <div className="field full"><label htmlFor="message">Message *</label><textarea id="message" name="message" rows="5" required value={message} onChange={e=>setMessage(e.target.value)} /></div>
+            <div className="field full"><label><input type="checkbox" name="consent" required /> I consent to the use of this information for responding to my enquiry. *</label></div>
+            <div className="field full"><button className="btn btn-primary" type="submit" disabled={submitting}>{submitting?'Submitting…':'Send Enquiry'}</button>{status && <div className={`form-message ${statusType}`} role="status" style={{ display:'block' }}>{status}</div>}</div>
+          </div>
+        </form>
+      </div></section>
     </>
   )
 }

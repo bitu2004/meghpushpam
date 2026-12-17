@@ -50,6 +50,28 @@ export default function Layout() {
       '/terms.html': 'Terms & Conditions | Meghpushpam',
     }
     document.title = titles[location.pathname] || 'Meghpushpam'
+    const descriptions = {
+      '/index.html':'Explore Meghpushpam wellness products, product education and independent distributor opportunities.',
+      '/products.html':'Browse Meghpushpam products and review product information before making an enquiry.',
+      '/distributor.html':'Find independent distributor information and contact Meghpushpam for support.',
+      '/legal-compliance.html':'Review Meghpushpam legal notices and available manufacturer compliance documents.',
+      '/news.html':'Read Meghpushpam news, wellness education and editorial resources.',
+      '/contact.html':'Contact Meghpushpam with product, wellness or distributor opportunity enquiries.',
+    }
+    let description=document.querySelector('meta[name="description"]')
+    if (!description) {
+      description=document.createElement('meta')
+      description.name='description'
+      document.head.appendChild(description)
+    }
+    description.content=descriptions[location.pathname]||`${document.title}. Learn more about Meghpushpam and our available information.`
+    let canonical=document.querySelector('link[rel="canonical"]')
+    if (!canonical) {
+      canonical=document.createElement('link')
+      canonical.rel='canonical'
+      document.head.appendChild(canonical)
+    }
+    canonical.href=`${window.location.origin}${location.pathname}`
   }, [location.pathname])
 
   useEffect(() => {
@@ -158,20 +180,29 @@ export default function Layout() {
 
 function Footer() {
   const [email, setEmail] = useState('')
+  const [subscriptionStatus, setSubscriptionStatus] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const subscribe = async event => {
     event.preventDefault()
-    if (!email) return
+    if (!email || submitting) return
+    setSubmitting(true)
+    setSubscriptionStatus('')
     try {
       const response = await fetch('/api/subscribers', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({email})
+        body: JSON.stringify({email,consent:true})
       })
-      if (!response.ok) throw new Error('Unable to subscribe')
-    } catch {
-      return
+      const body=await response.json()
+      if (!response.ok) throw new Error(body.error||'Unable to subscribe')
+      setSubscriptionStatus('Subscription recorded.')
+      setEmail('')
+    } catch (error) {
+      console.error('Unable to submit newsletter subscription.',error)
+      setSubscriptionStatus('Unable to subscribe right now. Please try again later.')
+    } finally {
+      setSubmitting(false)
     }
-    setEmail('')
   }
   return (
     <footer className="footer">
@@ -180,7 +211,7 @@ function Footer() {
           <div className="footer-brand"><img src="/images/logo.png" alt="Meghpushpam" /><p><strong style={{ color: 'white' }}>WELLNESS. WEALTH. WORLDWIDE.</strong></p><p>A brand experience focused on education, balanced living and responsible opportunity.</p></div>
           <div><h3>Explore</h3><div className="footer-links"><Link to="/about.html">About Us</Link><Link to="/company.html">Our Company</Link><Link to="/opportunity.html">Opportunities</Link><Link to="/team.html">Our Team</Link></div></div>
           <div><h3>Resources</h3><div className="footer-links"><Link to="/products.html">Products</Link><Link to="/wellness.html">Wellness</Link><Link to="/news.html">News &amp; Blog</Link><Link to="/faq.html">FAQ</Link><Link to="/legal-compliance.html">Legal &amp; Compliance</Link></div></div>
-          <div><h3>Stay Connected</h3><p>Receive thoughtful updates and editorial news.</p><form className="newsletter" onSubmit={subscribe}><input type="email" aria-label="Email address" placeholder="Email address" required value={email} onChange={event => setEmail(event.target.value)} /><button type="submit" aria-label="Subscribe">→</button></form><div className="footer-links" style={{ marginTop: 15 }}><Link to="/contact.html">Contact Us</Link><Link to="/privacy-policy.html">Privacy Policy</Link><Link to="/terms.html">Terms &amp; Conditions</Link></div></div>
+          <div><h3>Stay Connected</h3><p>Receive thoughtful updates and editorial news.</p><form className="newsletter" onSubmit={subscribe}><input type="email" aria-label="Email address" placeholder="Email address" required value={email} onChange={event => setEmail(event.target.value)} /><button type="submit" aria-label="Subscribe" disabled={submitting}>{submitting?'…':'→'}</button></form><label style={{display:'block',fontSize:'.8rem',marginTop:8}}><input type="checkbox" required /> I agree to receive newsletter updates.</label>{subscriptionStatus && <p role="status" aria-live="polite">{subscriptionStatus}</p>}<div className="footer-links" style={{ marginTop: 15 }}><Link to="/contact.html">Contact Us</Link><Link to="/privacy-policy.html">Privacy Policy</Link><Link to="/terms.html">Terms &amp; Conditions</Link></div></div>
         </div>
         <div className="footer-bottom"><span>© 2026 Meghpushpam. All rights reserved.</span><span>Meghpushpam is independent and is not Enagic's official corporate website or subsidiary.</span></div>
       </div>

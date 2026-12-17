@@ -6,7 +6,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import initSqlJs from 'sql.js'
 
-v
 const app = express()
 const port = Number(process.env.PORT || 5174)
 const dataDir = path.resolve(process.env.DATA_DIR || path.join(process.cwd(), 'data'))
@@ -46,6 +45,15 @@ const stmtAll = (sql, params = []) => {
 }
 const stmtOne = (sql, params = []) => stmtAll(sql, params)[0] || null
 const run = (sql, params = []) => db.run(sql, params)
+const ensureColumn = (table, name, definition) => {
+  const columns = stmtAll(`PRAGMA table_info(${table})`)
+  if (!columns.some(column => column.name === name)) run(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`)
+}
+
+ensureColumn('enquiries', 'product_id', 'TEXT')
+ensureColumn('enquiries', 'product_model', 'TEXT')
+ensureColumn('enquiries', 'request_key', 'TEXT')
+run('CREATE UNIQUE INDEX IF NOT EXISTS enquiries_request_key_unique ON enquiries(request_key) WHERE request_key IS NOT NULL')
 
 const seedProducts = [
   ['leveluk-jr-iv','LEVELUK Jr IV','leveluk-jr-iv.html','water','A compact, four-plate water ionizer designed with lower power use in mind.','/images/banner-img2.png',[['Electrode plates','4 solid platinum-coated titanium plates'],['Water types','4'],['Power consumption','Approx. 160 W'],['Weight','Approx. 5.3 kg']]],
@@ -54,7 +62,7 @@ const seedProducts = [
   ['leveluk-k8','LEVELUK K8','leveluk-k8.html','water','Explore this LEVELUK model and available information.','/images/banner-img5.png',[['Electrode plates','8 platinum-dipped titanium plates'],['Display and audio','8 languages'],['Water types','5'],['Power supply','100–240 V AC']]],
   ['leveluk-super-501','LEVELUK Super 501','leveluk-super-501.html','water','A higher-capacity home model with a dual plate configuration and twin-hose system.','/images/banner-img6.png',[['Electrode plates','7-plate and 5-plate configuration'],['Water types','5'],['Connection','Twin-hose system'],['Power consumption','Approx. 200 W']]],
   ['anespa-dx','ANESPA DX','anespa-dx.html','spa','A mineral-ion bathing and shower system with a dual-cartridge design.','/images/banner-img7.png',[['Category','Mineral-ion bath and shower system'],['Water output','Mineral-ion water'],['Cartridge system','Dual cartridge'],['Water flow','Approx. 4 gallons per minute']]],
-  ['enaguarde','ENAGuarde','enaguarde.html','filtration','A filtration product represented in the Meghpushpam catalog.','/images/banner-img8.png',[['Category','Filtration'],['Current details','Confirm specifications with an authorised distributor']]],
+  ['enaguarde','ENAGuarde','enaguarde.html','filtration','A filtration product represented in the Meghpushpam catalog.','',[['Category','Filtration'],['Current details','Confirm specifications with an authorised distributor']]],
   ['emguarde','emGuarde','emguarde','wellness','Ask a distributor for product information about emGuarde.','/images/banner-img8.png',[['Category','Other wellness products'],['Current details','Ask an authorised distributor for current specifications']]]
 ]
 if (!stmtOne('SELECT id FROM products LIMIT 1')) {
@@ -105,6 +113,7 @@ app.get('/api/articles', (_req,res) => res.json({ articles: stmtAll('SELECT * FR
 app.post('/api/subscribers', (req,res) => {
   const email = String(req.body.email || '').trim().toLowerCase()
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error:'Valid email address required' })
+  if (req.body.consent !== true) return res.status(400).json({error:'Newsletter consent is required'})
   if (stmtOne('SELECT id FROM subscribers WHERE email=?',[email])) return res.status(200).json({ ok:true })
   const id = crypto.randomUUID()
   run('INSERT INTO subscribers (id,email,status,consent,consent_at,created_at) VALUES (?,?,?,?,?,?)',[id,email,'active',1,now(),now()])
@@ -115,12 +124,25 @@ app.post('/api/subscribers', (req,res) => {
 
 app.post('/api/enquiries', (req,res) => {
   const body = req.body || {}
-  if (!String(body.name || '').trim() || !String(body.email || '').trim() || !String(body.message || '').trim()) return res.status(400).json({ error:'Name, email and message are required' })
+  const name=String(body.name || '').trim()
+  const email=String(body.email || '').trim().toLowerCase()
+  const phone=String(body.phone || '').trim()
+  const message=String(body.message || '').trim()
+  const requestKey=String(req.get('Idempotency-Key') || '').trim()
+  if (String(body.website || '').trim()) return res.status(400).json({error:'Invalid submission'})
+  if (body.consent !== true) return res.status(400).json({error:'Enquiry consent is required'})
+  if (!name || !email || !message) return res.status(400).json({ error:'Name, email and message are required' })
+  if (name.length>120 || email.length>254 || message.length>5000) return res.status(400).json({error:'One or more fields exceed the allowed length'})
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({error:'Valid email address required'})
+  if (phone && (!/^[+()\d.\-\s]+$/.test(phone) || phone.replace(/\D/g,'').length<7 || phone.replace(/\D/g,'').length>15)) return res.status(400).json({error:'Enter a valid phone number'})
+  if (!requestKey || requestKey.length>100) return res.status(400).json({error:'Submission key is required'})
+  const prior=stmtOne('SELECT id FROM enquiries WHERE request_key=?',[requestKey])
+  if (prior) return res.status(200).json({ok:true,id:prior.id,reference:`MP-${prior.id.slice(0,8).toUpperCase()}`})
   const id = crypto.randomUUID()
-  run('INSERT INTO enquiries (id,name,email,phone,subject,type,message,referral,consent,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',[id,String(body.name).trim(),String(body.email).trim(),String(body.phone || '').trim(),String(body.subject || '').trim(),String(body.type || '').trim(),String(body.message).trim(),String(body.referral || '').trim(),body.consent ? 1 : 0,now()])
+  run('INSERT INTO enquiries (id,name,email,phone,subject,type,message,referral,consent,created_at,product_id,product_model,request_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',[id,name,email,phone,String(body.subject || '').trim(),String(body.type || '').trim(),message,String(body.referral || '').trim(),body.consent ? 1 : 0,now(),String(body.productId || '').trim(),String(body.productModel || '').trim(),requestKey])
   run('INSERT INTO activity (action,details,created_at) VALUES (?,?,?)',['enquiry_received',String(body.subject || 'General enquiry'),now()])
   saveDb()
-  res.status(201).json({ ok:true,id })
+  res.status(201).json({ ok:true,id,reference:`MP-${id.slice(0,8).toUpperCase()}` })
 })
 
 const loginAttempts = new Map()
@@ -172,18 +194,18 @@ app.get('/api/admin/dashboard',requireAdmin,(req,res) => {
     enquiries:stmtAll('SELECT * FROM enquiries ORDER BY created_at DESC LIMIT 100'),
     subscribers:stmtAll('SELECT * FROM subscribers ORDER BY created_at DESC LIMIT 100')
   })
+})
 
-  app.patch('/api/admin/products/:id',requireAdmin,(req,res) => {
-    const existing=stmtOne('SELECT * FROM products WHERE id=?',[req.params.id])
-    if (!existing) return res.status(404).json({error:'Product not found'})
-    const body=req.body||{}
-    run('UPDATE products SET name=?,slug=?,category=?,description=?,image=?,active=?,specifications=?,updated_at=? WHERE id=?',[
-      String(body.name||existing.name),String(body.slug||existing.slug),String(body.category||existing.category),
-      String(body.description||existing.description||''),String(body.image||existing.image||''),body.active===false?0:1,
-      JSON.stringify(Array.isArray(body.specifications)?body.specifications:JSON.parse(existing.specifications||'[]')),now(),req.params.id
-    ])
-    saveDb(); res.json({ok:true})
-  })
+app.patch('/api/admin/products/:id',requireAdmin,(req,res) => {
+  const existing=stmtOne('SELECT * FROM products WHERE id=?',[req.params.id])
+  if (!existing) return res.status(404).json({error:'Product not found'})
+  const body=req.body||{}
+  run('UPDATE products SET name=?,slug=?,category=?,description=?,image=?,active=?,specifications=?,updated_at=? WHERE id=?',[
+    String(body.name||existing.name),String(body.slug||existing.slug),String(body.category||existing.category),
+    String(body.description||existing.description||''),String(body.image||existing.image||''),body.active===false?0:1,
+    JSON.stringify(Array.isArray(body.specifications)?body.specifications:JSON.parse(existing.specifications||'[]')),now(),req.params.id
+  ])
+  saveDb(); res.json({ok:true})
 })
 
 app.patch('/api/admin/enquiries/:id',requireAdmin,(req,res) => {

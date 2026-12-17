@@ -29,6 +29,14 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
+    document.title='Website Admin | Meghpushpam'
+    let robots=document.querySelector('meta[name="robots"]')
+    if (!robots) {
+      robots=document.createElement('meta')
+      robots.name='robots'
+      document.head.appendChild(robots)
+    }
+    robots.content='noindex,nofollow'
     api('/api/auth/me').then(()=>{setActive(true);loadDashboard()}).catch(()=>setActive(false)).finally(()=>setChecking(false))
   }, [])
 
@@ -122,7 +130,7 @@ export default function AdminPage() {
             <div className="feature-card"><h3>Recent activity</h3>{data.recentActivity?.length?<ul>{data.recentActivity.map(item=><li key={item.id}><strong>{item.action.replaceAll('_',' ')}</strong> — {item.details} <small>{new Date(item.created_at).toLocaleString()}</small></li>)}</ul>:<p>No activity yet.</p>}</div>
           </>
         )}
-        {tab==='enquiries' && data && <section className="admin-table-wrap"><h2>Contact Enquiries</h2><table className="admin-table"><thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Type</th><th>Status</th><th>Message</th></tr></thead><tbody>{data.enquiries.length?data.enquiries.map(item=><tr key={item.id}><td>{new Date(item.created_at).toLocaleString()}</td><td>{item.name}</td><td>{item.email}<br />{item.phone}</td><td>{item.type}</td><td><select defaultValue={item.status} onChange={e=>updateEnquiry(item.id,e.target.value)}><option value="new">New</option><option value="pending">Pending</option><option value="qualified">Qualified</option><option value="converted">Converted</option><option value="closed">Closed</option></select></td><td>{item.message}</td></tr>):<tr><td colSpan="6">No enquiries yet.</td></tr>}</tbody></table></section>}
+        {tab==='enquiries' && data && <section className="admin-table-wrap"><h2>Contact Enquiries</h2><table className="admin-table"><thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Product</th><th>Type</th><th>Status</th><th>Message</th></tr></thead><tbody>{data.enquiries.length?data.enquiries.map(item=><tr key={item.id}><td>{new Date(item.created_at).toLocaleString()}</td><td>{item.name}</td><td>{item.email}<br />{item.phone}</td><td>{item.product_model||'—'}{item.product_id&&<small> ({item.product_id})</small>}</td><td>{item.type}</td><td><select defaultValue={item.status} onChange={e=>updateEnquiry(item.id,e.target.value)}><option value="new">New</option><option value="pending">Pending</option><option value="qualified">Qualified</option><option value="converted">Converted</option><option value="closed">Closed</option></select></td><td>{item.message}</td></tr>):<tr><td colSpan="7">No enquiries yet.</td></tr>}</tbody></table></section>}
         {tab==='subscribers' && data && <section className="admin-table-wrap"><h2>Newsletter Subscribers</h2><table className="admin-table"><thead><tr><th>Email</th><th>Status</th><th>Consent</th><th>Date</th></tr></thead><tbody>{data.subscribers.length?data.subscribers.map(item=><tr key={item.id}><td>{item.email}</td><td>{item.status}</td><td>{item.consent?'Recorded':'None'}</td><td>{new Date(item.created_at).toLocaleString()}</td></tr>):<tr><td colSpan="4">No subscribers yet.</td></tr>}</tbody></table></section>}
         {tab==='products' && <section><h2>Product Management</h2><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Name</th><th>Category</th><th>Slug</th><th>Status</th><th>Specifications</th></tr></thead><tbody>{products.map(product=><tr key={product.id}><td>{product.name}</td><td>{product.category}</td><td>{product.slug}</td><td>{product.active?'Active':'Inactive'}</td><td>{product.specifications.length} fields</td></tr>)}</tbody></table></div></section>}
         {tab==='settings' && <section><h2>Security & Settings</h2><form className="feature-card" onSubmit={changePassword}><h3>Change administrator password</h3><div className="form-grid"><div className="field"><label>Current password</label><input type="password" value={passwords.currentPassword} onChange={e=>setPasswords({...passwords,currentPassword:e.target.value})} required /></div><div className="field"><label>New password (12+ characters)</label><input type="password" minLength="12" value={passwords.newPassword} onChange={e=>setPasswords({...passwords,newPassword:e.target.value})} required /></div></div><button className="btn btn-primary" type="submit" style={{marginTop:16}}>Update password</button></form></section>}

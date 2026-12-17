@@ -33,9 +33,6 @@ Create a **Web Service** in Render and connect this repository:
 - Root Directory: leave blank
 - Build Command: `npm install && npm run build`
 - Start Command: `npm run server`
-
-- Build Command: `npm install && npm run build`
-- Start Command: `npm run server`
 - Add persistent disk storage and set `DATA_DIR` to the mounted data directory.
 
 ## Secure Admin Panel
