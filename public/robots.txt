@@ -3,5 +3,9 @@ Allow: /
 Disallow: /admin.html
 Disallow: /admin/
 Disallow: /api/
+Disallow: /products/
+Disallow: /products.html
+Disallow: /opportunity.html
+Disallow: /distributor.html
 
 Sitemap: https://meghpushpam.onrender.com/sitemap.xml

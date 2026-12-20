@@ -1,7 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import AdminPage from './pages/AdminPage'
-import { AboutPage, ArticlePage, CompliancePage, CompanyPage, ContactPage, DistributorPage, FaqPage, HomePage, LegalPage, NewsPage, OpportunityPage, ProductDetailPage, ProductsPage, TeamPage, WellnessPage } from './pages/ContentPages'
+import {
+  AboutPage, ContactPage, EducationalArticlesPage, EducationalEventsPage,
+  HomePage, LegalPage, PresentationResourcesPage,
+  WellnessAcademyPage, WellnessTopicPage, TrainingPage, NotAllowedPage,
+} from './pages/ContentPages'
 
 export default function App() {
   return (
@@ -14,21 +18,29 @@ export default function App() {
           <Route index element={<Navigate to="/index.html" replace />} />
           <Route path="/index.html" element={<HomePage />} />
           <Route path="/about.html" element={<AboutPage />} />
-          <Route path="/products.html" element={<ProductsPage />} />
-          <Route path="/products/:file" element={<ProductDetailPage />} />
-          <Route path="/wellness.html" element={<WellnessPage />} />
-          <Route path="/opportunity.html" element={<OpportunityPage />} />
-          <Route path="/contact.html" element={<ContactPage />} />
-          <Route path="/distributor.html" element={<DistributorPage />} />
-          <Route path="/company.html" element={<CompanyPage />} />
-          <Route path="/team.html" element={<TeamPage />} />
-          <Route path="/news.html" element={<NewsPage />} />
-          <Route path="/faq.html" element={<FaqPage />} />
-          <Route path="/legal-compliance.html" element={<CompliancePage />} />
+          <Route path="/wellness.html" element={<WellnessAcademyPage />} />
+          <Route path="/water-hydration.html" element={<WellnessTopicPage topic="hydration" />} />
+          <Route path="/understanding-ph.html" element={<WellnessTopicPage topic="ph" />} />
+          <Route path="/healthy-lifestyle.html" element={<WellnessTopicPage topic="lifestyle" />} />
+          <Route path="/educational-articles.html" element={<EducationalArticlesPage />} />
+          <Route path="/events.html" element={<EducationalEventsPage />} />
+          <Route path="/distributor-training.html" element={<TrainingPage />} />
+          <Route path="/presentation-resources.html" element={<PresentationResourcesPage />} />
+          <Route path="/legal-compliance.html" element={<LegalPage type="overview" />} />
+          <Route path="/independent-distributor-disclaimer.html" element={<LegalPage type="distributor" />} />
+          <Route path="/medical-disclaimer.html" element={<LegalPage type="medical" />} />
           <Route path="/privacy-policy.html" element={<LegalPage type="privacy" />} />
           <Route path="/terms.html" element={<LegalPage type="terms" />} />
-          <Route path="/blog/:file" element={<ArticlePage />} />
-          <Route path="/product.html" element={<Navigate to="/products.html" replace />} />
+          <Route path="/trademark-copyright.html" element={<LegalPage type="trademark" />} />
+          <Route path="/contact.html" element={<ContactPage />} />
+          <Route path="/products.html" element={<NotAllowedPage />} />
+          <Route path="/products/*" element={<NotAllowedPage />} />
+          <Route path="/opportunity.html" element={<NotAllowedPage />} />
+          <Route path="/distributor.html" element={<NotAllowedPage />} />
+          <Route path="/team.html" element={<NotAllowedPage />} />
+          <Route path="/company.html" element={<NotAllowedPage />} />
+          <Route path="/news.html" element={<NotAllowedPage />} />
+          <Route path="/faq.html" element={<NotAllowedPage />} />
           <Route path="*" element={<Navigate to="/index.html" replace />} />
         </Route>
       </Routes>

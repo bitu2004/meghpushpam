@@ -105,44 +105,16 @@ const requireAdmin = (req,res,next) => {
 
 app.get('/api/health', (_req,res) => res.json({ ok:true }))
 app.get('/api/products', (_req,res) => {
-  const products = stmtAll('SELECT * FROM products WHERE active=1 ORDER BY created_at').map(p => ({...p,specifications:JSON.parse(p.specifications || '[]')}))
-  res.json({ products })
+  res.status(410).json({error:'Product API removed'})
 })
 app.get('/api/articles', (_req,res) => res.json({ articles: stmtAll('SELECT * FROM articles WHERE published=1 ORDER BY created_at DESC') }))
 
 app.post('/api/subscribers', (req,res) => {
-  const email = String(req.body.email || '').trim().toLowerCase()
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error:'Valid email address required' })
-  if (req.body.consent !== true) return res.status(400).json({error:'Newsletter consent is required'})
-  if (stmtOne('SELECT id FROM subscribers WHERE email=?',[email])) return res.status(200).json({ ok:true })
-  const id = crypto.randomUUID()
-  run('INSERT INTO subscribers (id,email,status,consent,consent_at,created_at) VALUES (?,?,?,?,?,?)',[id,email,'active',1,now(),now()])
-  run('INSERT INTO activity (action,details,created_at) VALUES (?,?,?)',['subscriber_added',email,now()])
-  saveDb()
-  res.status(201).json({ ok:true })
+  res.status(410).json({error:'Newsletter functionality removed'})
 })
 
 app.post('/api/enquiries', (req,res) => {
-  const body = req.body || {}
-  const name=String(body.name || '').trim()
-  const email=String(body.email || '').trim().toLowerCase()
-  const phone=String(body.phone || '').trim()
-  const message=String(body.message || '').trim()
-  const requestKey=String(req.get('Idempotency-Key') || '').trim()
-  if (String(body.website || '').trim()) return res.status(400).json({error:'Invalid submission'})
-  if (body.consent !== true) return res.status(400).json({error:'Enquiry consent is required'})
-  if (!name || !email || !message) return res.status(400).json({ error:'Name, email and message are required' })
-  if (name.length>120 || email.length>254 || message.length>5000) return res.status(400).json({error:'One or more fields exceed the allowed length'})
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({error:'Valid email address required'})
-  if (phone && (!/^[+()\d.\-\s]+$/.test(phone) || phone.replace(/\D/g,'').length<7 || phone.replace(/\D/g,'').length>15)) return res.status(400).json({error:'Enter a valid phone number'})
-  if (!requestKey || requestKey.length>100) return res.status(400).json({error:'Submission key is required'})
-  const prior=stmtOne('SELECT id FROM enquiries WHERE request_key=?',[requestKey])
-  if (prior) return res.status(200).json({ok:true,id:prior.id,reference:`MP-${prior.id.slice(0,8).toUpperCase()}`})
-  const id = crypto.randomUUID()
-  run('INSERT INTO enquiries (id,name,email,phone,subject,type,message,referral,consent,created_at,product_id,product_model,request_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',[id,name,email,phone,String(body.subject || '').trim(),String(body.type || '').trim(),message,String(body.referral || '').trim(),body.consent ? 1 : 0,now(),String(body.productId || '').trim(),String(body.productModel || '').trim(),requestKey])
-  run('INSERT INTO activity (action,details,created_at) VALUES (?,?,?)',['enquiry_received',String(body.subject || 'General enquiry'),now()])
-  saveDb()
-  res.status(201).json({ ok:true,id,reference:`MP-${id.slice(0,8).toUpperCase()}` })
+  res.status(410).json({error:'Contact form functionality removed'})
 })
 
 const loginAttempts = new Map()
@@ -239,6 +211,12 @@ app.post('/api/admin/migration/import',requireAdmin,(req,res) => {
     }
   }
   saveDb(); res.json({ok:true,imported})
+})
+
+app.use((req,res,next) => {
+  const removed = /^\/(products(?:\/|\.html)|opportunity\.html|distributor\.html|team\.html|company\.html|news\.html|faq\.html|api\/(products|enquiries)|compliance\/)/i
+  if (removed.test(req.path)) return res.status(410).json({error:'Content removed'})
+  next()
 })
 
 app.use(express.static(path.join(process.cwd(),'dist')))

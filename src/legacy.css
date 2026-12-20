@@ -282,6 +282,22 @@ h1,h2,h3,h4,p{margin-top:0}
 .newsletter input{background:#fff}
 .newsletter button{min-width:48px}
 .footer-bottom{align-items:center}
+.footer-disclaimer{
+  max-width:980px;
+  margin:32px 0 0;
+  padding-top:20px;
+  border-top:1px solid rgba(255,255,255,.09);
+  color:#aebbd0;
+  font-size:.78rem;
+  line-height:1.7;
+}
+.footer-brand strong{color:white}
+.contact-details{margin:0}
+.contact-details dt{color:var(--navy);font-weight:800;margin-top:18px}
+.contact-details dt:first-child{margin-top:0}
+.contact-details dd{margin:6px 0 0}
+.dropdown{width:240px}
+.dropdown a{white-space:normal}
 
 /* Unified inner-page and product navigation */
 .header.inner-header{
